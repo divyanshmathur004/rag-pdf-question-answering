@@ -1,0 +1,32 @@
+﻿# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Python environments
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Local vector database
+qdrant_storage/
+
+# Uploaded documents and test datasets
+uploads/
+test data/
+*.pdf
+*.docx
+
+# IDE and editor files
+.idea/
+.vscode/
+
+# Temporary files
+*.log
+.DS_Store
+Thumbs.db
+
+# Local testing and notes
+terminal prompts for rag project.txt
