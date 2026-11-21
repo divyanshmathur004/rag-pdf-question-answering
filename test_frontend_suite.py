@@ -20,41 +20,56 @@ class TestFrontendSpecAudit(unittest.TestCase):
         self.assertFalse(Path("new_streamlit_app.py").exists(), "new_streamlit_app.py should be removed.")
 
     def test_02_discourse_css_tokens_and_typography(self):
-        """Verify all Discourse AI CSS tokens (Beige & Dark) and Google Fonts imports are present."""
+        """Verify all Discourse AI CSS tokens (Warm Graphite Dark & Warm Beige) and Google Fonts are present."""
         code = Path("streamlit_app.py").read_text(encoding="utf-8")
         expected_items = [
             # Google Fonts
             "fonts.googleapis.com/css2?family=Geist",
             "IBM+Plex+Mono",
             "Playfair+Display",
-            # Rich Warm Beige / Parchment Tokens
-            "--bg-app: #EDE4D3",
-            "--bg-sidebar: #E3D8C3",
-            "--bg-panel: #F6F0E4",
-            "--bg-message-user: #DFD2B8",
-            "--bg-message-assistant: #F6F0E4",
-            "--border: #D5C8B2",
-            "--border-strong: #CFC2AA",
-            "--text-primary: #231E19",
-            "--text-secondary: #574E44",
-            "--text-muted: #7A6F62",
-            "--accent: #231E19",
-            "--btn-primary-bg: #231E19",
-            "--btn-primary-text: #F6F0E4",
-            # True Dark Mode Tokens
-            "--bg-app: #141210",
-            "--bg-sidebar: #1B1815",
-            "--bg-panel: #1F1B18",
-            "--bg-message-user: #2A241F",
-            "--bg-message-assistant: #1F1B18",
-            "--border: #332D27",
-            "--border-strong: #423B33",
-            "--text-primary: #F3EDE2",
-            "--text-secondary: #BEB4A5",
-            "--text-muted: #8A8073",
-            "--accent: #F3EDE2",
-            "--btn-primary-bg: #F3EDE2",
-            "--btn-primary-text: #141210",
+            # Warm Slate/Graphite Dark Mode Tokens (Reference image_036746)
+            "--bg-app: #363432",
+            "--bg-sidebar: #2E2C2A",
+            "--bg-panel: #444240",
+            "--bg-panel-hover: #4D4A47",
+            "--bg-message-user: #3E3B38",
+            "--bg-message-assistant: #444240",
+            "--bg-composer: #444240",
+            "--border: #565350",
+            "--border-strong: #686460",
+            "--border-sidebar: #4A4744",
+            "--border-accent: #8A847E",
+            "--border-dashed: #76726D",
+            "--text-primary: #F4F1EC",
+            "--text-secondary: #B8B2AA",
+            "--text-muted: #969088",
+            "--text-accent: #E7E2DA",
+            "--accent: #E7E2DA",
+            "--accent-strong: #262422",
+            "--btn-primary-bg: #E7E2DA",
+            "--btn-primary-text: #262422",
+            "--success: #4ADE80",
+            "--warning: #FBBF24",
+            "--error: #F87171",
+            # Warm Sand / Beige Light Mode Tokens
+            "--bg-app: #E9DFCE",
+            "--bg-sidebar: #DFD3BE",
+            "--bg-panel: #F3ECE0",
+            "--bg-panel-hover: #EAE0CE",
+            "--bg-message-user: #E3D7C2",
+            "--bg-message-assistant: #F3ECE0",
+            "--bg-composer: #F3ECE0",
+            "--border: #CFC2AC",
+            "--border-strong: #BCAE96",
+            "--border-sidebar: #CFC2AC",
+            "--border-accent: #8C7D68",
+            "--border-dashed: #A89982",
+            "--text-primary: #231F1B",
+            "--text-secondary: #574F46",
+            "--text-muted: #7A7064",
+            "--accent: #231F1B",
+            "--btn-primary-bg: #231F1B",
+            "--btn-primary-text: #F3ECE0",
             # Typography & Selectors
             "font-family: 'Playfair Display'",
             "font-family: 'Geist'",
@@ -178,7 +193,6 @@ class TestStreamlitAppTest(unittest.TestCase):
     def test_09_empty_question_validation(self):
         """Submitting an empty question shows warning and does not alter history."""
         self.at.text_area(key="last_question").input("   ").run()
-        # Find the form submit button for the composer
         submit_btn = next(b for b in self.at.button if "Generate answer" in b.label)
         submit_btn.click().run()
         self.assertEqual(len(self.at.session_state.chat_history), 0)
@@ -246,20 +260,27 @@ class TestStreamlitAppTest(unittest.TestCase):
         self.assertIn("status-dot failed", all_sidebar_html)
 
     def test_14_theme_switcher_and_dark_mode(self):
-        """Verify theme switcher radio exists, defaults to beige, and transitions to dark mode."""
-        self.assertEqual(self.at.session_state.theme_mode, "beige")
+        """Verify theme switcher radio exists, defaults to dark, and transitions to light beige mode."""
+        self.assertEqual(self.at.session_state.theme_mode, "dark")
         theme_radio = self.at.radio(key="theme_mode_radio")
         self.assertIsNotNone(theme_radio)
-        self.assertEqual(theme_radio.value, "Light (Beige)")
+        self.assertEqual(theme_radio.value, "Dark")
 
-        # Switch to Dark Mode
+        # Switch to Light (Beige) Mode
+        theme_radio.set_value("Light (Beige)").run()
+        self.assertEqual(self.at.session_state.theme_mode, "beige")
+
+        # Verify light theme CSS generation
+        beige_css = streamlit_app.get_theme_css("beige")
+        self.assertIn("--bg-app: #E9DFCE", beige_css)
+        self.assertIn("--text-primary: #231F1B", beige_css)
+
+        # Switch back to Dark Mode
         theme_radio.set_value("Dark").run()
         self.assertEqual(self.at.session_state.theme_mode, "dark")
-
-        # Verify dark theme CSS generation
         dark_css = streamlit_app.get_theme_css("dark")
-        self.assertIn("--bg-app: #141210", dark_css)
-        self.assertIn("--text-primary: #F3EDE2", dark_css)
+        self.assertIn("--bg-app: #363432", dark_css)
+        self.assertIn("--text-primary: #F4F1EC", dark_css)
 
     def test_15_sidebar_and_header_controls_visibility(self):
         """Verify sidebar collapse button and fallback toggle are explicitly styled and accessible."""

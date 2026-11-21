@@ -24,39 +24,87 @@ st.set_page_config(
 )
 
 # -----------------------------------------------------------------------------
-# 2. Design System CSS (Discourse AI Chatbot UI Kit - Warm Beige & Dark Tokens)
+# 2. Design System CSS (Discourse AI Chatbot UI Kit - Warm Graphite & Sand Tokens)
 # -----------------------------------------------------------------------------
-BEIGE_THEME_TOKENS = """
-  /* Discourse Warm Beige / Parchment Tokens (Rich Oatmeal & Espresso Ink) */
-  --bg-app: #EDE4D3;
-  --bg-sidebar: #E3D8C3;
-  --bg-panel: #F6F0E4;
-  --bg-panel-hover: #EAE1CF;
-  --bg-message-user: #DFD2B8;
-  --bg-message-assistant: #F6F0E4;
-  --bg-composer: #F6F0E4;
-  --bg-empty: #F6F0E4;
-  --bg-upload: #E3D8C3;
+DARK_THEME_TOKENS = """
+  /* Discourse True Dark Mode Tokens (Warm Slate/Graphite Palette - image_036746) */
+  --bg-app: #363432;
+  --bg-sidebar: #2E2C2A;
+  --bg-panel: #444240;
+  --bg-panel-hover: #4D4A47;
+  --bg-message-user: #3E3B38;
+  --bg-message-assistant: #444240;
+  --bg-composer: #444240;
+  --bg-empty: radial-gradient(circle at 50% 0%, rgba(168, 152, 134, 0.14), rgba(68, 66, 64, 0.94) 70%);
+  --bg-upload: linear-gradient(145deg, rgba(244, 241, 236, 0.05), rgba(46, 44, 42, 0.92));
 
   /* Borders */
-  --border: #D5C8B2;
-  --border-strong: #CFC2AA;
-  --border-sidebar: #CFC2AA;
-  --border-accent: #231E19;
-  --border-dashed: #CFC2AA;
+  --border: #565350;
+  --border-strong: #686460;
+  --border-sidebar: #4A4744;
+  --border-accent: #8A847E;
+  --border-dashed: #76726D;
 
-  /* Text Hierarchy (High Contrast >= 4.5:1) */
-  --text-primary: #231E19;
-  --text-secondary: #574E44;
-  --text-muted: #7A6F62;
-  --text-accent: #231E19;
+  /* Text Hierarchy */
+  --text-primary: #F4F1EC;
+  --text-secondary: #B8B2AA;
+  --text-muted: #969088;
+  --text-accent: #E7E2DA;
 
   /* Accent & CTA Buttons */
-  --accent: #231E19;
-  --accent-strong: #120F0D;
-  --accent-soft: rgba(35, 30, 25, 0.06);
-  --btn-primary-bg: #231E19;
-  --btn-primary-text: #F6F0E4;
+  --accent: #E7E2DA;
+  --accent-strong: #262422;
+  --accent-soft: rgba(244, 241, 236, 0.10);
+  --btn-primary-bg: #E7E2DA;
+  --btn-primary-text: #262422;
+
+  /* Status Tokens */
+  --success: #4ADE80;
+  --warning: #FBBF24;
+  --error: #F87171;
+
+  /* Radii */
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-pill: 999px;
+
+  /* Shadows */
+  --shadow-sm: 0 6px 18px rgba(15, 14, 13, 0.24);
+  --shadow-md: 0 16px 36px rgba(15, 14, 13, 0.34);
+"""
+
+BEIGE_THEME_TOKENS = """
+  /* Discourse Warm Beige / Parchment Tokens (Rich Warm Sand Palette) */
+  --bg-app: #E9DFCE;
+  --bg-sidebar: #DFD3BE;
+  --bg-panel: #F3ECE0;
+  --bg-panel-hover: #EAE0CE;
+  --bg-message-user: #E3D7C2;
+  --bg-message-assistant: #F3ECE0;
+  --bg-composer: #F3ECE0;
+  --bg-empty: radial-gradient(circle at 50% 0%, rgba(255, 250, 242, 0.65), rgba(243, 236, 224, 0.95) 72%);
+  --bg-upload: linear-gradient(145deg, rgba(243, 236, 224, 0.8), rgba(223, 211, 190, 0.9));
+
+  /* Borders */
+  --border: #CFC2AC;
+  --border-strong: #BCAE96;
+  --border-sidebar: #CFC2AC;
+  --border-accent: #8C7D68;
+  --border-dashed: #A89982;
+
+  /* Text Hierarchy */
+  --text-primary: #231F1B;
+  --text-secondary: #574F46;
+  --text-muted: #7A7064;
+  --text-accent: #231F1B;
+
+  /* Accent & CTA Buttons */
+  --accent: #231F1B;
+  --accent-strong: #231F1B;
+  --accent-soft: rgba(35, 31, 27, 0.08);
+  --btn-primary-bg: #231F1B;
+  --btn-primary-text: #F3ECE0;
 
   /* Status Tokens */
   --success: #2F6F5E;
@@ -64,62 +112,14 @@ BEIGE_THEME_TOKENS = """
   --error: #B91C1C;
 
   /* Radii */
-  --radius-sm: 8px;
-  --radius-md: 12px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
   --radius-lg: 20px;
   --radius-pill: 999px;
 
   /* Shadows */
-  --shadow-sm: 0 2px 8px rgba(35, 30, 25, 0.05);
-  --shadow-md: 0 8px 24px rgba(35, 30, 25, 0.08);
-"""
-
-DARK_THEME_TOKENS = """
-  /* Discourse True Dark Mode Tokens (Rich Warm Charcoal & Puddle Palette) */
-  --bg-app: #141210;
-  --bg-sidebar: #1B1815;
-  --bg-panel: #1F1B18;
-  --bg-panel-hover: #26211D;
-  --bg-message-user: #2A241F;
-  --bg-message-assistant: #1F1B18;
-  --bg-composer: #1F1B18;
-  --bg-empty: #1F1B18;
-  --bg-upload: #1B1815;
-
-  /* Borders */
-  --border: #332D27;
-  --border-strong: #423B33;
-  --border-sidebar: #2E2924;
-  --border-accent: #F3EDE2;
-  --border-dashed: #423B33;
-
-  /* Text Hierarchy (Crisp High Contrast >= 4.5:1) */
-  --text-primary: #F3EDE2;
-  --text-secondary: #BEB4A5;
-  --text-muted: #8A8073;
-  --text-accent: #F3EDE2;
-
-  /* Accent & CTA Buttons */
-  --accent: #F3EDE2;
-  --accent-strong: #FFFFFF;
-  --accent-soft: rgba(243, 237, 226, 0.08);
-  --btn-primary-bg: #F3EDE2;
-  --btn-primary-text: #141210;
-
-  /* Status Tokens */
-  --success: #3E8A74;
-  --warning: #D97706;
-  --error: #DC2626;
-
-  /* Radii */
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 20px;
-  --radius-pill: 999px;
-
-  /* Shadows */
-  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.35);
-  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.5);
+  --shadow-sm: 0 4px 14px rgba(35, 31, 27, 0.06);
+  --shadow-md: 0 12px 28px rgba(35, 31, 27, 0.09);
 """
 
 COMMON_STYLES = """
@@ -218,8 +218,9 @@ button[aria-label="Collapse sidebar"]:hover {
   width: 2.1rem;
   height: 2.1rem;
   border-radius: var(--radius-sm);
-  background: var(--btn-primary-bg);
-  color: var(--btn-primary-text);
+  background: var(--accent-strong);
+  color: var(--text-primary);
+  border: 1px solid var(--border);
   font-size: 1.05rem;
   font-weight: 800;
   box-shadow: var(--shadow-sm);
@@ -316,7 +317,7 @@ button[aria-label="Collapse sidebar"]:hover {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  background: var(--bg-message-user);
+  background: var(--bg-panel);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-pill);
   color: var(--text-primary);
@@ -337,11 +338,11 @@ button[aria-label="Collapse sidebar"]:hover {
 }
 [data-testid="stChatMessage"]:has([data-testid="chatAvatarIcon-user"]) {
   background-color: var(--bg-message-user);
-  border-color: var(--border);
+  border: 1px solid var(--border);
 }
 [data-testid="stChatMessage"]:has([data-testid="chatAvatarIcon-assistant"]) {
   background-color: var(--bg-message-assistant);
-  border-color: var(--border);
+  border: 1px solid var(--border);
   box-shadow: var(--shadow-sm);
 }
 .message-meta {
@@ -433,9 +434,9 @@ div[data-testid="stRadio"] label[data-baseweb="radio"]:has(input:checked) div[da
   font-weight: 600 !important;
 }
 
-/* Empty State Hero Card (Playfair Display serif title) */
+/* Empty State Hero Card (Playfair Display serif title with ambient glow) */
 .empty-state-card {
-  background: var(--bg-panel);
+  background: var(--bg-empty);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   padding: 2.2rem 2rem 1.8rem;
@@ -455,7 +456,7 @@ div[data-testid="stRadio"] label[data-baseweb="radio"]:has(input:checked) div[da
 .empty-title {
   color: var(--text-primary);
   font-family: 'Playfair Display', Georgia, serif;
-  font-size: 1.95rem;
+  font-size: 2.05rem;
   font-weight: 600;
   letter-spacing: -0.02em;
   margin-bottom: 0.65rem;
@@ -515,18 +516,18 @@ div[data-testid="stTextArea"] textarea::placeholder {
 }
 div[data-testid="stTextArea"] textarea:focus {
   background-color: var(--bg-panel) !important;
-  border-color: var(--accent) !important;
-  box-shadow: 0 0 0 1px var(--accent) !important;
+  border-color: var(--border-accent) !important;
+  box-shadow: 0 0 0 1px var(--border-accent) !important;
 }
 
-/* Sidebar File Uploader (300px sidebar fit) */
+/* Sidebar File Uploader (300px sidebar fit with gradient) */
 [data-testid="stSidebar"] [data-testid="stFileUploader"] {
   width: 100% !important;
 }
 [data-testid="stSidebar"] [data-testid="stFileUploader"] section,
 [data-testid="stSidebar"] div[data-testid="stFileUploaderDropzone"] {
-  background: var(--bg-panel) !important;
-  border: 1px dashed var(--border-strong) !important;
+  background: var(--bg-upload) !important;
+  border: 1px dashed var(--border-dashed) !important;
   border-radius: var(--radius-md) !important;
   padding: 0.65rem 0.5rem !important;
   min-height: unset !important;
@@ -586,7 +587,7 @@ div[data-testid="stButton"] > button div {
 }
 div[data-testid="stFormSubmitButton"] > button[kind="primary"] {
   background-color: var(--btn-primary-bg) !important;
-  border-color: var(--btn-primary-bg) !important;
+  border-color: var(--border-strong) !important;
   color: var(--btn-primary-text) !important;
   box-shadow: var(--shadow-sm);
 }
@@ -594,15 +595,15 @@ div[data-testid="stFormSubmitButton"] > button[kind="primary"] * {
   color: var(--btn-primary-text) !important;
 }
 div[data-testid="stFormSubmitButton"] > button[kind="primary"]:hover {
-  background-color: var(--accent-strong) !important;
-  border-color: var(--accent-strong) !important;
+  background-color: var(--accent) !important;
   color: var(--btn-primary-text) !important;
   transform: translateY(-1px);
   box-shadow: var(--shadow-md);
 }
 div[data-testid="stButton"] > button:hover {
-  border-color: var(--accent);
+  border-color: var(--border-strong);
   color: var(--text-primary);
+  background-color: var(--bg-panel-hover);
   transform: translateY(-1px);
 }
 
@@ -665,11 +666,11 @@ div[data-testid="stButton"] > button span {
 """
 
 
-def get_theme_css(theme_mode: str = "beige") -> str:
+def get_theme_css(theme_mode: str = "dark") -> str:
     is_dark = str(theme_mode).lower() in ("dark", "true", "1")
     tokens = DARK_THEME_TOKENS if is_dark else BEIGE_THEME_TOKENS
     return f"""<style>
-@import url('https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,500;0,600;1,500;1,600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&display=swap');
 
 :root {{
 {tokens}
@@ -680,7 +681,7 @@ def get_theme_css(theme_mode: str = "beige") -> str:
 
 
 # Module-level default theme CSS for imports and static analysis
-THEME_CSS = get_theme_css("beige")
+THEME_CSS = get_theme_css("dark")
 
 
 # -----------------------------------------------------------------------------
@@ -812,16 +813,11 @@ def init_session_state() -> None:
         "run_error": None,
         "last_ingested_sig": None,
         "last_ingest_msg": None,
-        "theme_mode": "beige",
+        "theme_mode": "dark",
     }
     for key, value in defaults.items():
         if key not in st.session_state:
             st.session_state[key] = value
-
-    if "theme_mode_radio" not in st.session_state:
-        st.session_state.theme_mode_radio = (
-            "Dark" if st.session_state.theme_mode == "dark" else "Light (Beige)"
-        )
 
 
 # -----------------------------------------------------------------------------
@@ -998,7 +994,7 @@ def render_header() -> None:
         st.radio(
             "Theme Mode",
             options=["Light (Beige)", "Dark"],
-            index=0 if st.session_state.get("theme_mode", "beige") == "beige" else 1,
+            index=1 if st.session_state.get("theme_mode", "dark") == "dark" else 0,
             horizontal=True,
             label_visibility="collapsed",
             key="theme_mode_radio",
