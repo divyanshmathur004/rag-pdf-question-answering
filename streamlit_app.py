@@ -169,6 +169,25 @@ footer {
   display: none !important;
 }
 
+/* Deploy Button Elimination */
+[data-testid="stAppDeployButton"],
+button[data-testid="stAppDeployButton"],
+.stAppDeployButton,
+div[data-testid="stToolbar"] [data-testid="stAppDeployButton"],
+[data-testid="stHeader"] [data-testid="stAppDeployButton"],
+header [data-testid="stAppDeployButton"],
+button:has([data-testid="stAppDeployButton"]) {
+  display: none !important;
+  visibility: hidden !important;
+  width: 0 !important;
+  height: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  overflow: hidden !important;
+}
+
 [data-testid="stHeader"] {
   background: transparent !important;
   border: none !important;
@@ -194,8 +213,7 @@ button[aria-label="Collapse sidebar"],
 button[data-testid="stExpandSidebarButton"],
 [data-testid="stSidebarCollapseButton"] button,
 [data-testid="stSidebarCollapsedControl"] button,
-[data-testid="collapsedControl"] button,
-[data-testid="stHeader"] button {
+[data-testid="collapsedControl"] button {
   visibility: visible !important;
   display: flex !important;
   opacity: 1 !important;
@@ -216,8 +234,7 @@ button[data-testid="stExpandSidebarButton"],
 [data-testid="stSidebarCollapsedControl"] button:hover,
 button[aria-label="Expand sidebar"]:hover,
 button[aria-label="Collapse sidebar"]:hover,
-button[data-testid="stExpandSidebarButton"]:hover,
-[data-testid="stHeader"] button:hover {
+button[data-testid="stExpandSidebarButton"]:hover {
   background: var(--bg-panel-hover) !important;
   border-color: var(--border-strong) !important;
 }
@@ -1246,7 +1263,7 @@ def on_theme_change() -> None:
 
 
 def render_header() -> None:
-    col_left, col_mid, col_right = st.columns([2.8, 1.1, 1.4], vertical_alignment="center")
+    col_left, col_right = st.columns([3.5, 1.5], vertical_alignment="center")
     with col_left:
         st.markdown(
             """
@@ -1257,21 +1274,6 @@ def render_header() -> None:
             """,
             unsafe_allow_html=True,
         )
-    with col_mid:
-        if st.button("☰ Sidebar", key="btn_toggle_sidebar", help="Toggle Knowledge Base Sidebar", use_container_width=True):
-            components.html(
-                """
-                <script>
-                const doc = window.parent.document;
-                const toggle = doc.querySelector('button[aria-label="Expand sidebar"], button[aria-label="Collapse sidebar"], [data-testid="stSidebarCollapseButton"] button, [data-testid="stSidebarCollapsedControl"] button');
-                if (toggle) {
-                    toggle.click();
-                }
-                </script>
-                """,
-                height=0,
-                width=0,
-            )
     with col_right:
         st.radio(
             "Theme Mode",

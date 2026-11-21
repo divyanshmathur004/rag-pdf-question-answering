@@ -298,14 +298,25 @@ class TestStreamlitAppTest(unittest.TestCase):
         self.assertIn("--btn-primary-text: #231F1B", dark_css)
 
     def test_15_sidebar_and_header_controls_visibility(self):
-        """Verify sidebar collapse button and fallback toggle are explicitly styled and accessible."""
+        """Verify native sidebar controls remain accessible, fallback toggle is removed, and deploy button is eliminated."""
         code = Path("streamlit_app.py").read_text(encoding="utf-8")
+        # Native sidebar expand/collapse controls remain intact
         self.assertIn('button[aria-label="Expand sidebar"]', code)
         self.assertIn('[data-testid="stSidebarCollapseButton"]', code)
-        self.assertIn('btn_toggle_sidebar', code)
         self.assertIn('[data-testid="stHeader"]', code)
         self.assertIn('border: none !important;', code)
         self.assertIn('background: transparent !important;', code)
+
+        # 1. Sidebar button near theme change button is eliminated
+        self.assertNotIn('btn_toggle_sidebar', code, "btn_toggle_sidebar must be removed from code")
+        self.assertNotIn('☰ Sidebar', code, "☰ Sidebar button near theme switcher must be deleted")
+        self.assertFalse(any(b.key == "btn_toggle_sidebar" for b in self.at.button), "btn_toggle_sidebar should not be rendered")
+        self.assertFalse(any("Sidebar" in (b.label or "") for b in self.at.button), "No Sidebar button should be rendered in main header")
+
+        # 2. Deploy button in top right corner is eliminated
+        self.assertIn('[data-testid="stAppDeployButton"]', code, "CSS rule targeting deploy button must be present")
+        self.assertIn('display: none !important;', code)
+        self.assertNotIn('[data-testid="stHeader"] button {', code, "Broad header button rule must be removed so deploy button is not forced visible")
 
     def test_16_sidebar_elements_rendered_in_session(self):
         """Verify sidebar contains brand, knowledge base list, upload form, and status."""

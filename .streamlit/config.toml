@@ -7,4 +7,4 @@ textColor = "#F4F1EC"
 font = "sans serif"
 
 [client]
-toolbarMode = "auto"
+toolbarMode = "minimal"
