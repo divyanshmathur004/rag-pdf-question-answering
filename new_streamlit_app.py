@@ -87,6 +87,9 @@ footer {
 [data-testid="stDecoration"] {
   display: none;
 }
+[data-testid="stToast"] {
+  display: none !important;
+}
 
 [data-testid="stSidebar"] {
   background-color: var(--bg-sidebar);
@@ -95,12 +98,12 @@ footer {
   max-width: 320px;
 }
 [data-testid="stSidebar"] > div:first-child {
-  padding: 1.5rem 1.1rem 2.5rem;
+  padding: 1.25rem 1rem 1.5rem;
 }
 
 .block-container {
-  max-width: 920px;
-  padding: 2rem 2.5rem 4rem;
+  max-width: 900px;
+  padding: 1.25rem 2rem 1.5rem;
 }
 
 /* Brand */
@@ -108,41 +111,41 @@ footer {
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  margin-bottom: 2rem;
+  margin-bottom: 1.25rem;
 }
 .brand-mark {
   display: grid;
   place-items: center;
-  width: 2.2rem;
-  height: 2.2rem;
+  width: 2rem;
+  height: 2rem;
   border-radius: var(--radius-sm);
   background: linear-gradient(135deg, var(--accent), var(--accent-strong));
   color: #0f172a;
-  font-size: 1.15rem;
+  font-size: 1.05rem;
   font-weight: 800;
   box-shadow: var(--shadow-sm);
 }
 .brand-name {
   color: var(--text-primary);
-  font-size: 1.05rem;
+  font-size: 1rem;
   font-weight: 700;
   letter-spacing: -0.01em;
   line-height: 1.2;
 }
 .brand-subtitle {
   color: var(--text-muted);
-  font-size: 0.75rem;
-  margin-top: 0.15rem;
+  font-size: 0.72rem;
+  margin-top: 0.1rem;
 }
 
 /* Headings */
 .side-heading {
   color: var(--text-muted);
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  margin: 1.5rem 0 0.65rem;
+  margin: 1.1rem 0 0.45rem;
 }
 
 /* Document Row */
@@ -153,8 +156,8 @@ footer {
   background: rgba(148, 163, 184, 0.05);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
-  padding: 0.55rem 0.7rem;
-  margin-bottom: 0.45rem;
+  padding: 0.45rem 0.6rem;
+  margin-bottom: 0.35rem;
   transition: background 0.15s ease;
 }
 .doc-row:hover {
@@ -162,23 +165,23 @@ footer {
 }
 .doc-name {
   color: var(--text-primary);
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   font-weight: 500;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  max-width: 210px;
+  max-width: 205px;
 }
 .doc-meta {
   color: var(--text-muted);
-  font-size: 0.7rem;
+  font-size: 0.68rem;
   margin-top: 0.1rem;
 }
 
 /* Status Dot */
 .status-dot {
-  width: 0.5rem;
-  height: 0.5rem;
+  width: 0.48rem;
+  height: 0.48rem;
   border-radius: var(--radius-pill);
   background: var(--success);
   flex-shrink: 0;
@@ -191,8 +194,8 @@ footer {
 }
 .status-copy {
   color: var(--text-secondary);
-  font-size: 0.8rem;
-  line-height: 1.4;
+  font-size: 0.78rem;
+  line-height: 1.35;
 }
 
 /* Source Pills */
@@ -200,7 +203,7 @@ footer {
   display: flex;
   flex-wrap: wrap;
   gap: 0.45rem;
-  margin-top: 0.75rem;
+  margin-top: 0.65rem;
 }
 .source-pill {
   display: inline-flex;
@@ -212,15 +215,15 @@ footer {
   color: var(--text-accent);
   font-size: 0.75rem;
   font-weight: 500;
-  padding: 0.3rem 0.75rem;
+  padding: 0.25rem 0.65rem;
 }
 
 /* Chat Messages */
 [data-testid="stChatMessage"] {
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
-  margin-bottom: 1rem;
-  padding: 1.1rem 1.25rem;
+  margin-bottom: 0.85rem;
+  padding: 0.95rem 1.15rem;
   box-shadow: var(--shadow-sm);
 }
 [data-testid="stChatMessage"]:has([data-testid="chatAvatarIcon-user"]) {
@@ -233,8 +236,8 @@ footer {
 }
 .message-meta {
   color: var(--text-muted);
-  font-size: 0.75rem;
-  margin-top: 0.65rem;
+  font-size: 0.72rem;
+  margin-top: 0.55rem;
 }
 
 /* Thin Header */
@@ -242,20 +245,20 @@ footer {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding-bottom: 0.9rem;
+  padding-bottom: 0.6rem;
   border-bottom: 1px solid var(--border);
-  margin-bottom: 1.6rem;
+  margin-bottom: 0.85rem;
 }
 .main-header-title {
-  font-size: 0.92rem;
+  font-size: 0.88rem;
   font-weight: 600;
   color: var(--text-secondary);
 }
 .main-header-badge {
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   font-weight: 600;
   letter-spacing: 0.05em;
-  padding: 0.25rem 0.65rem;
+  padding: 0.2rem 0.55rem;
   border-radius: var(--radius-pill);
   background: var(--accent-soft);
   color: var(--accent);
@@ -267,79 +270,109 @@ footer {
   background: var(--bg-empty);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  padding: 2.8rem 2.2rem 2.2rem;
+  padding: 1.8rem 1.8rem 1.4rem;
   text-align: center;
-  margin: 1.5rem 0 1.8rem;
+  margin: 0.25rem 0 0.85rem;
   box-shadow: var(--shadow-md);
 }
 .empty-eyebrow {
   color: var(--accent);
-  font-size: 0.78rem;
+  font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  margin-bottom: 0.6rem;
+  margin-bottom: 0.45rem;
 }
 .empty-title {
   color: var(--text-primary);
-  font-size: 1.75rem;
+  font-size: 1.55rem;
   font-weight: 700;
   letter-spacing: -0.025em;
-  margin-bottom: 0.75rem;
+  margin-bottom: 0.55rem;
   line-height: 1.25;
 }
 .empty-desc {
   color: var(--text-secondary);
-  font-size: 0.92rem;
-  line-height: 1.6;
-  max-width: 540px;
-  margin: 0 auto 1.8rem;
+  font-size: 0.88rem;
+  line-height: 1.55;
+  max-width: 520px;
+  margin: 0 auto;
 }
 .suggested-section-label {
   color: var(--text-muted);
-  font-size: 0.76rem;
+  font-size: 0.72rem;
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  margin-bottom: 0.9rem;
+  margin: 0.75rem 0 0.45rem;
 }
 
-/* Composer Container */
-.composer-container {
+/* Composer Form (Directly styled, no empty wrapper) */
+.main form[data-testid="stForm"] {
   background: var(--bg-composer);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  padding: 1.25rem 1.35rem 1rem;
-  margin-top: 1.8rem;
+  padding: 1rem 1.15rem 0.75rem;
+  margin-top: 0.85rem;
   box-shadow: var(--shadow-md);
 }
 
-/* Forms & Inputs */
-div[data-testid="stForm"] {
+[data-testid="stSidebar"] form[data-testid="stForm"] {
   background: transparent;
   border: 0;
   padding: 0;
+  margin: 0;
+  box-shadow: none;
 }
+
 div[data-testid="stTextArea"] textarea {
   background-color: var(--bg-panel) !important;
   border: 1px solid var(--border) !important;
   border-radius: var(--radius-md) !important;
   color: var(--text-primary) !important;
-  font-size: 0.92rem !important;
+  font-size: 0.9rem !important;
+  height: 75px !important;
 }
 div[data-testid="stTextArea"] textarea:focus {
   border-color: var(--accent) !important;
   box-shadow: 0 0 0 1px var(--accent) !important;
 }
-div[data-testid="stFileUploaderDropzone"] {
-  background: var(--bg-upload);
-  border: 1px dashed var(--border-dashed);
-  border-radius: var(--radius-md);
-  padding: 0.8rem 0.6rem;
+
+/* Sidebar File Uploader (Optimized for 300px sidebar) */
+[data-testid="stSidebar"] [data-testid="stFileUploader"] {
+  width: 100% !important;
 }
+[data-testid="stSidebar"] div[data-testid="stFileUploaderDropzone"] {
+  background: var(--bg-upload) !important;
+  border: 1px dashed var(--border-dashed) !important;
+  border-radius: var(--radius-md) !important;
+  padding: 0.6rem 0.45rem !important;
+  min-height: unset !important;
+}
+[data-testid="stSidebar"] div[data-testid="stFileUploaderDropzone"] > div {
+  padding: 0 !important;
+  gap: 0.35rem !important;
+}
+[data-testid="stSidebar"] div[data-testid="stFileUploaderDropzone"] button {
+  font-size: 0.74rem !important;
+  padding: 0.3rem 0.65rem !important;
+  min-height: unset !important;
+  height: auto !important;
+  border-radius: var(--radius-pill) !important;
+  white-space: nowrap !important;
+}
+[data-testid="stSidebar"] div[data-testid="stFileUploaderDropzone"] span {
+  font-size: 0.72rem !important;
+  line-height: 1.3 !important;
+}
+[data-testid="stSidebar"] div[data-testid="stFileUploaderDropzone"] small {
+  font-size: 0.65rem !important;
+  color: var(--text-muted) !important;
+}
+
 div[data-testid="stSlider"] label {
   color: var(--text-secondary) !important;
-  font-size: 0.8rem !important;
+  font-size: 0.78rem !important;
   font-weight: 600 !important;
 }
 
@@ -348,8 +381,8 @@ div[data-testid="stButton"] > button,
 div[data-testid="stFormSubmitButton"] > button {
   border-radius: var(--radius-pill);
   font-weight: 600;
-  font-size: 0.88rem;
-  padding: 0.5rem 1.4rem;
+  font-size: 0.86rem;
+  padding: 0.45rem 1.25rem;
   transition: all 0.2s ease;
   border: 1px solid var(--border);
 }
@@ -370,22 +403,40 @@ div[data-testid="stButton"] > button:hover {
   transform: translateY(-1px);
 }
 
-/* Suggested Question Buttons */
-.suggested-btn-wrapper div[data-testid="stButton"] > button {
-  background: rgba(30, 41, 59, 0.6) !important;
-  border: 1px solid var(--border) !important;
-  color: var(--text-secondary) !important;
-  font-size: 0.82rem !important;
-  text-align: center !important;
-  white-space: normal !important;
+/* Suggested Question Buttons (Clean multi-line wrap without truncation) */
+div[data-testid="stButton"] > button {
   height: auto !important;
   min-height: 48px !important;
-  padding: 0.6rem 0.85rem !important;
+  white-space: normal !important;
+  padding: 0.5rem 0.75rem !important;
 }
-.suggested-btn-wrapper div[data-testid="stButton"] > button:hover {
+
+div[data-testid="stButton"] > button div,
+div[data-testid="stButton"] > button div[data-testid="stMarkdownContainer"],
+div[data-testid="stButton"] > button p,
+div[data-testid="stButton"] > button span {
+  white-space: normal !important;
+  word-break: normal !important;
+  word-wrap: break-word !important;
+  text-overflow: clip !important;
+  overflow: visible !important;
+  line-height: 1.35 !important;
+  text-align: center !important;
+  font-size: 0.82rem !important;
+}
+
+[data-testid="stColumn"] div[data-testid="stButton"] > button {
+  background: rgba(30, 41, 59, 0.65) !important;
+  border: 1px solid var(--border) !important;
+  color: var(--text-secondary) !important;
+  border-radius: var(--radius-md) !important;
+  width: 100% !important;
+}
+[data-testid="stColumn"] div[data-testid="stButton"] > button:hover {
   border-color: var(--accent) !important;
   color: var(--text-primary) !important;
   background: var(--bg-panel-hover) !important;
+  transform: translateY(-1px);
 }
 
 /* Expanders, Alerts, Status */
@@ -393,7 +444,7 @@ div[data-testid="stButton"] > button:hover {
   background: transparent;
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
-  margin-top: 0.75rem;
+  margin-top: 0.65rem;
 }
 [data-testid="stAlert"] {
   border-radius: var(--radius-md);
@@ -710,8 +761,7 @@ def render_empty_state() -> None:
         unsafe_allow_html=True,
     )
 
-    st.markdown('<div class="suggested-btn-wrapper">', unsafe_allow_html=True)
-    col1, col2, col3 = st.columns(3)
+    col1, col2, col3 = st.columns(3, gap="small")
     with col1:
         if st.button("What are the key findings?", key="btn_sq_1", use_container_width=True):
             st.session_state.last_question = "What are the key findings?"
@@ -724,7 +774,6 @@ def render_empty_state() -> None:
         if st.button("What risks or limitations are mentioned?", key="btn_sq_3", use_container_width=True):
             st.session_state.last_question = "What risks or limitations are mentioned?"
             st.rerun()
-    st.markdown('</div>', unsafe_allow_html=True)
 
 
 def render_chat_history() -> None:
@@ -756,12 +805,11 @@ def render_chat_history() -> None:
 
 
 def render_composer() -> None:
-    st.markdown('<div class="composer-container">', unsafe_allow_html=True)
     with st.form("composer_form", clear_on_submit=False):
         question_text = st.text_area(
             "Question",
             placeholder="Type your question here (e.g. What are the key findings?)...",
-            height=85,
+            height=75,
             key="last_question",
             label_visibility="collapsed",
         )
@@ -781,8 +829,6 @@ def render_composer() -> None:
                 type="primary",
                 use_container_width=True,
             )
-
-    st.markdown('</div>', unsafe_allow_html=True)
 
     if submitted:
         cleaned_question = question_text.strip()
@@ -913,4 +959,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-
