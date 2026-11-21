@@ -58,6 +58,11 @@ DARK_THEME_TOKENS = """
   --btn-primary-bg: #F4F1EC;
   --btn-primary-text: #231F1B;
 
+  /* Brand Mark Badge */
+  --brand-mark-bg: #262422;
+  --brand-mark-color: #F4F1EC;
+  --brand-mark-border: #4A4744;
+
   /* Status Tokens */
   --success: #4ADE80;
   --warning: #FBBF24;
@@ -105,6 +110,11 @@ BEIGE_THEME_TOKENS = """
   --accent-soft: rgba(35, 31, 27, 0.08);
   --btn-primary-bg: #231F1B;
   --btn-primary-text: #F6F0E4;
+
+  /* Brand Mark Badge */
+  --brand-mark-bg: #F3ECE0;
+  --brand-mark-color: #231F1B;
+  --brand-mark-border: #CFC2AC;
 
   /* Status Tokens */
   --success: #2F6F5E;
@@ -168,12 +178,23 @@ footer {
   align-items: center !important;
 }
 
-/* Sidebar collapse/expand controls always visible & styled */
-button[aria-label="Expand sidebar"],
-button[aria-label="Collapse sidebar"],
+/* Sidebar collapse/expand controls wrapper reset - No double-box artifact */
 [data-testid="stSidebarCollapseButton"],
 [data-testid="stSidebarCollapsedControl"],
-[data-testid="collapsedControl"],
+[data-testid="collapsedControl"] {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+
+/* Sidebar collapse/expand buttons clean card styling */
+button[aria-label="Expand sidebar"],
+button[aria-label="Collapse sidebar"],
+button[data-testid="stExpandSidebarButton"],
+[data-testid="stSidebarCollapseButton"] button,
+[data-testid="stSidebarCollapsedControl"] button,
+[data-testid="collapsedControl"] button,
 [data-testid="stHeader"] button {
   visibility: visible !important;
   display: flex !important;
@@ -186,16 +207,26 @@ button[aria-label="Collapse sidebar"],
   border-radius: var(--radius-sm) !important;
   box-shadow: var(--shadow-sm) !important;
   cursor: pointer !important;
+  width: 2.1rem !important;
+  height: 2.1rem !important;
+  padding: 0 !important;
 }
-[data-testid="collapsedControl"]:hover,
-[data-testid="stSidebarCollapseButton"]:hover,
+[data-testid="collapsedControl"] button:hover,
+[data-testid="stSidebarCollapseButton"] button:hover,
+[data-testid="stSidebarCollapsedControl"] button:hover,
 button[aria-label="Expand sidebar"]:hover,
-button[aria-label="Collapse sidebar"]:hover {
+button[aria-label="Collapse sidebar"]:hover,
+button[data-testid="stExpandSidebarButton"]:hover,
+[data-testid="stHeader"] button:hover {
   background: var(--bg-panel-hover) !important;
   border-color: var(--border-strong) !important;
 }
-[data-testid="stSidebarCollapseButton"] button {
+[data-testid="stSidebarCollapseButton"] button svg,
+[data-testid="stSidebarCollapseButton"] button [data-testid="stIconMaterial"],
+button[data-testid="stExpandSidebarButton"] svg,
+button[data-testid="stExpandSidebarButton"] [data-testid="stIconMaterial"] {
   color: var(--text-primary) !important;
+  fill: var(--text-primary) !important;
 }
 
 /* Sidebar Styling (~300px fixed feel when expanded) */
@@ -229,9 +260,9 @@ button[aria-label="Collapse sidebar"]:hover {
   width: 2.1rem;
   height: 2.1rem;
   border-radius: var(--radius-sm);
-  background: var(--accent-strong);
-  color: var(--text-primary);
-  border: 1px solid var(--border);
+  background: var(--brand-mark-bg);
+  color: var(--brand-mark-color) !important;
+  border: 1px solid var(--brand-mark-border);
   font-size: 1.05rem;
   font-weight: 800;
   box-shadow: var(--shadow-sm);
@@ -438,9 +469,9 @@ button[aria-label="Collapse sidebar"]:hover {
 
 /* Theme Switcher Radio (High-Contrast Segmented Pill) */
 div[data-testid="stRadio"] {
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
+  display: flex !important;
+  justify-content: flex-end !important;
+  align-items: center !important;
 }
 div[data-testid="stRadio"] > label {
   display: none !important;
@@ -448,19 +479,27 @@ div[data-testid="stRadio"] > label {
 div[data-testid="stRadio"] [data-testid="stRadioGroup"],
 div[data-testid="stRadio"] > div[role="radiogroup"] {
   display: inline-flex !important;
-  gap: 0.35rem !important;
+  flex-direction: row !important;
+  gap: 0.25rem !important;
   background: var(--bg-sidebar) !important;
-  padding: 0.25rem 0.35rem !important;
+  padding: 0.2rem 0.3rem !important;
   border-radius: var(--radius-pill) !important;
   border: 1px solid var(--border-strong) !important;
   align-items: center !important;
 }
+/* Hide native radio circles completely */
+div[data-testid="stRadio"] label[data-testid="stRadioOption"] > div > div:first-child,
+div[data-testid="stRadio"] div[class*="ex50key4"],
+div[data-testid="stRadio"] label[data-baseweb="radio"] > div:first-child,
+div[data-testid="stRadio"] input[type="radio"] {
+  display: none !important;
+}
 div[data-testid="stRadio"] label[data-testid="stRadioOption"],
 div[data-testid="stRadio"] label[data-baseweb="radio"] {
   border-radius: var(--radius-pill) !important;
-  padding: 0.3rem 0.75rem !important;
+  padding: 0.25rem 0.75rem !important;
   font-family: 'Geist', sans-serif !important;
-  font-size: 0.76rem !important;
+  font-size: 0.74rem !important;
   font-weight: 500 !important;
   color: var(--text-secondary) !important;
   cursor: pointer !important;
@@ -468,6 +507,7 @@ div[data-testid="stRadio"] label[data-baseweb="radio"] {
   transition: all 0.15s ease !important;
   background: transparent !important;
   border: 1px solid transparent !important;
+  white-space: nowrap !important;
 }
 div[data-testid="stRadio"] label[data-testid="stRadioOption"]:hover,
 div[data-testid="stRadio"] label[data-baseweb="radio"]:hover {
@@ -483,13 +523,9 @@ div[data-testid="stRadio"] label[data-baseweb="radio"]:has(input:checked) {
   font-weight: 600 !important;
   border: 1px solid var(--border) !important;
 }
-div[data-testid="stRadio"] label[data-testid="stRadioOption"] > div:first-child,
-div[data-testid="stRadio"] label[data-baseweb="radio"] > div:first-child {
-  display: none !important;
-}
 div[data-testid="stRadio"] label[data-testid="stRadioOption"] [data-testid="stMarkdownContainer"] p,
 div[data-testid="stRadio"] label[data-baseweb="radio"] div[data-testid="stMarkdownContainer"] p {
-  font-size: 0.76rem !important;
+  font-size: 0.74rem !important;
   margin: 0 !important;
   line-height: 1.2 !important;
   color: var(--text-secondary) !important;
@@ -596,21 +632,29 @@ div[data-testid="stTextArea"] textarea:focus {
 [data-testid="stSidebar"] [data-testid="stFileUploader"] {
   width: 100% !important;
 }
-[data-testid="stSidebar"] [data-testid="stFileUploader"] section,
-[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"],
 [data-testid="stSidebar"] section[data-testid="stFileUploaderDropzone"],
+[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"],
 [data-testid="stSidebar"] div[data-testid="stFileUploaderDropzone"] {
   background: var(--bg-upload) !important;
   border: 1px dashed var(--border-dashed) !important;
   border-radius: var(--radius-md) !important;
-  padding: 0.65rem 0.5rem !important;
+  padding: 0.85rem 0.65rem !important;
   min-height: unset !important;
   color: var(--text-primary) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+  gap: 0.45rem !important;
 }
 [data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] > div {
   background: transparent !important;
   padding: 0 !important;
-  gap: 0.35rem !important;
+  gap: 0.45rem !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
 }
 [data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] button {
   background: var(--bg-sidebar) !important;
@@ -619,22 +663,38 @@ div[data-testid="stTextArea"] textarea:focus {
   font-family: 'Geist', sans-serif !important;
   font-size: 0.74rem !important;
   font-weight: 500 !important;
-  padding: 0.3rem 0.65rem !important;
+  padding: 0.35rem 0.85rem !important;
   border-radius: var(--radius-pill) !important;
   white-space: nowrap !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 0.35rem !important;
 }
 [data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] button * {
   color: var(--text-primary) !important;
+}
+[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] button [data-testid="stIconMaterial"],
+[data-testid="stIconMaterial"] {
+  font-family: 'Material Symbols Rounded', 'Material Symbols Outlined' !important;
+  font-size: 1.1rem !important;
+  line-height: 1 !important;
+  display: inline-block !important;
+  vertical-align: middle !important;
 }
 [data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] button:hover {
   background: var(--bg-panel-hover) !important;
   border-color: var(--border-accent) !important;
 }
-[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] span {
-  color: var(--text-secondary) !important;
-  font-family: 'Geist', sans-serif !important;
-  font-size: 0.72rem !important;
+[data-testid="stSidebar"] [data-testid="stFileUploaderDropzoneInstructions"] {
+  margin-top: 0.25rem !important;
+}
+[data-testid="stSidebar"] [data-testid="stFileUploaderDropzoneInstructions"] span {
+  color: var(--text-muted) !important;
+  font-family: 'IBM Plex Mono', monospace !important;
+  font-size: 0.68rem !important;
   line-height: 1.3 !important;
+  display: block !important;
 }
 [data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] small {
   font-family: 'IBM Plex Mono', monospace !important;
@@ -664,35 +724,54 @@ div[data-testid="stTextArea"] textarea:focus {
   color: var(--error) !important;
 }
 
-/* Sliders */
+/* Sliders (React-Aria & BaseWeb) */
 div[data-testid="stSlider"] {
   padding-top: 0.25rem;
 }
 div[data-testid="stSlider"] label,
-div[data-testid="stSlider"] label p {
+div[data-testid="stSlider"] label p,
+div[data-testid="stSlider"] [data-testid="stWidgetLabel"] p {
   color: var(--text-secondary) !important;
   font-family: 'Geist', sans-serif !important;
-  font-size: 0.78rem !important;
+  font-size: 0.8rem !important;
   font-weight: 500 !important;
 }
-div[data-testid="stSlider"] [data-testid="stTickBarMin"],
-div[data-testid="stSlider"] [data-testid="stTickBarMax"],
-div[data-testid="stSlider"] [data-testid="stThumbValue"],
-div[data-testid="stSlider"] span {
-  color: var(--text-muted) !important;
+div[data-testid="stSliderThumbValue"],
+div[data-testid="stSliderThumbValue"] p {
+  color: var(--text-primary) !important;
   font-family: 'IBM Plex Mono', monospace !important;
-  font-size: 0.72rem !important;
+  font-size: 0.84rem !important;
+  font-weight: 600 !important;
 }
+/* Slider Track (React-Aria e13xtgje5 & BaseWeb) */
+div[data-testid="stSlider"] div[class*="e13xtgje5"],
 div[data-testid="stSlider"] div[data-baseweb="slider"] > div > div {
   background-color: var(--border-strong) !important;
+  height: 6px !important;
+  border-radius: var(--radius-pill) !important;
 }
+div[data-testid="stSlider"] div[class*="e13xtgje5"] > div,
 div[data-testid="stSlider"] div[data-baseweb="slider"] > div > div > div {
   background-color: var(--accent) !important;
+  border-radius: var(--radius-pill) !important;
 }
+/* Slider Thumb (React-Aria e13xtgje3 & BaseWeb) */
+div[data-testid="stSlider"] div[class*="e13xtgje3"],
 div[data-testid="stSlider"] div[role="slider"] {
   background-color: var(--btn-primary-bg) !important;
   border: 2px solid var(--border-strong) !important;
   box-shadow: var(--shadow-sm) !important;
+  width: 18px !important;
+  height: 18px !important;
+  border-radius: var(--radius-pill) !important;
+}
+div[data-testid="stSlider"] div[class*="e13xtgje3"]:hover,
+div[data-testid="stSlider"] div[role="slider"]:hover {
+  transform: scale(1.1) !important;
+}
+div[data-testid="stSlider"] svg {
+  color: var(--text-muted) !important;
+  fill: var(--text-muted) !important;
 }
 
 /* Buttons (CTA Primary & Secondary) */
@@ -873,6 +952,7 @@ def get_theme_css(theme_mode: str = "dark") -> str:
     tokens = DARK_THEME_TOKENS if is_dark else BEIGE_THEME_TOKENS
     return f"""<style>
 @import url('https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200');
 
 :root {{
 {tokens}

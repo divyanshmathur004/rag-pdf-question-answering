@@ -385,5 +385,38 @@ class TestStreamlitAppTest(unittest.TestCase):
         self.assertEqual(len(self.at.session_state.active_docs), 1)
 
 
+    def test_20_surgical_ui_elements_contrast_and_fixes(self):
+        """Verify surgical CSS fixes for icon ligatures, brand mark, slider, radio pills, and sidebar collapse button."""
+        code = Path("streamlit_app.py").read_text(encoding="utf-8")
+        dark_css = streamlit_app.get_theme_css("dark")
+        beige_css = streamlit_app.get_theme_css("beige")
+
+        # 1. Material Symbols font import and icon ligature styling
+        self.assertIn("Material+Symbols+Rounded", dark_css)
+        self.assertIn('[data-testid="stIconMaterial"]', code)
+        self.assertIn("font-family: 'Material Symbols Rounded'", code)
+
+        # 2. Brand mark high-contrast tokens in both themes
+        self.assertIn("--brand-mark-bg: #262422", dark_css)
+        self.assertIn("--brand-mark-color: #F4F1EC", dark_css)
+        self.assertIn("--brand-mark-bg: #F3ECE0", beige_css)
+        self.assertIn("--brand-mark-color: #231F1B", beige_css)
+        self.assertIn(".brand-mark", code)
+
+        # 3. React-Aria slider track, thumb, and value contrast
+        self.assertIn('div[data-testid="stSliderThumbValue"]', code)
+        self.assertIn('div[class*="e13xtgje5"]', code)
+        self.assertIn('div[class*="e13xtgje3"]', code)
+
+        # 4. Theme switcher radio pill without native circle artifacts
+        self.assertIn('div[class*="ex50key4"]', code)
+        self.assertIn('div[data-testid="stRadio"] [data-testid="stRadioGroup"]', code)
+
+        # 5. Sidebar collapse controls wrapper reset (no double-box)
+        self.assertIn('[data-testid="stSidebarCollapseButton"]', code)
+        self.assertIn('[data-testid="stSidebarCollapseButton"],', code)
+        self.assertIn('box-shadow: none !important;', code)
+
+
 if __name__ == "__main__":
     unittest.main()
