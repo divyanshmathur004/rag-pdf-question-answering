@@ -9,6 +9,7 @@ from dotenv import load_dotenv
 import inngest
 import requests
 import streamlit as st
+import streamlit.components.v1 as components
 
 load_dotenv()
 
@@ -23,42 +24,41 @@ st.set_page_config(
 )
 
 # -----------------------------------------------------------------------------
-# 2. Design System CSS (Discourse AI Chatbot UI Kit - Cream & Puddle Tokens)
+# 2. Design System CSS (Discourse AI Chatbot UI Kit - Warm Beige & Dark Tokens)
 # -----------------------------------------------------------------------------
-THEME_CSS = """
-<style>
-@import url('https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,500;0,600;1,500;1,600&display=swap');
+BEIGE_THEME_TOKENS = """
+  /* Discourse Warm Beige / Parchment Tokens (Rich Oatmeal & Espresso Ink) */
+  --bg-app: #EDE4D3;
+  --bg-sidebar: #E3D8C3;
+  --bg-panel: #F6F0E4;
+  --bg-panel-hover: #EAE1CF;
+  --bg-message-user: #DFD2B8;
+  --bg-message-assistant: #F6F0E4;
+  --bg-composer: #F6F0E4;
+  --bg-empty: #F6F0E4;
+  --bg-upload: #E3D8C3;
 
-:root {
-  /* Discourse Backgrounds (Cream & Puddle) */
-  --bg-app: #FAF8F5;
-  --bg-sidebar: #F3EFEA;
-  --bg-panel: #FFFFFF;
-  --bg-panel-hover: #EFE9E1;
-  --bg-message-user: #F3EFEA;
-  --bg-message-assistant: #FFFFFF;
-  --bg-composer: #FFFFFF;
-  --bg-empty: #FFFFFF;
-  --bg-upload: #FAF8F5;
+  /* Borders */
+  --border: #D5C8B2;
+  --border-strong: #CFC2AA;
+  --border-sidebar: #CFC2AA;
+  --border-accent: #231E19;
+  --border-dashed: #CFC2AA;
 
-  /* Discourse Borders */
-  --border: #E5DFD6;
-  --border-strong: #D6CEC2;
-  --border-accent: #1C1917;
-  --border-dashed: #D6CEC2;
+  /* Text Hierarchy (High Contrast >= 4.5:1) */
+  --text-primary: #231E19;
+  --text-secondary: #574E44;
+  --text-muted: #7A6F62;
+  --text-accent: #231E19;
 
-  /* Discourse Text Hierarchy */
-  --text-primary: #1C1917;
-  --text-secondary: #57534E;
-  --text-muted: #8A8178;
-  --text-accent: #1C1917;
+  /* Accent & CTA Buttons */
+  --accent: #231E19;
+  --accent-strong: #120F0D;
+  --accent-soft: rgba(35, 30, 25, 0.06);
+  --btn-primary-bg: #231E19;
+  --btn-primary-text: #F6F0E4;
 
-  /* Discourse Accent & Controls */
-  --accent: #1C1917;
-  --accent-strong: #0C0A09;
-  --accent-soft: rgba(28, 25, 23, 0.05);
-
-  /* Status Tokens (Warm Sage, Amber, Red) */
+  /* Status Tokens */
   --success: #2F6F5E;
   --warning: #B45309;
   --error: #B91C1C;
@@ -70,10 +70,59 @@ THEME_CSS = """
   --radius-pill: 999px;
 
   /* Shadows */
-  --shadow-sm: 0 2px 8px rgba(28, 25, 23, 0.04);
-  --shadow-md: 0 8px 28px rgba(28, 25, 23, 0.06);
-}
+  --shadow-sm: 0 2px 8px rgba(35, 30, 25, 0.05);
+  --shadow-md: 0 8px 24px rgba(35, 30, 25, 0.08);
+"""
 
+DARK_THEME_TOKENS = """
+  /* Discourse True Dark Mode Tokens (Rich Warm Charcoal & Puddle Palette) */
+  --bg-app: #141210;
+  --bg-sidebar: #1B1815;
+  --bg-panel: #1F1B18;
+  --bg-panel-hover: #26211D;
+  --bg-message-user: #2A241F;
+  --bg-message-assistant: #1F1B18;
+  --bg-composer: #1F1B18;
+  --bg-empty: #1F1B18;
+  --bg-upload: #1B1815;
+
+  /* Borders */
+  --border: #332D27;
+  --border-strong: #423B33;
+  --border-sidebar: #2E2924;
+  --border-accent: #F3EDE2;
+  --border-dashed: #423B33;
+
+  /* Text Hierarchy (Crisp High Contrast >= 4.5:1) */
+  --text-primary: #F3EDE2;
+  --text-secondary: #BEB4A5;
+  --text-muted: #8A8073;
+  --text-accent: #F3EDE2;
+
+  /* Accent & CTA Buttons */
+  --accent: #F3EDE2;
+  --accent-strong: #FFFFFF;
+  --accent-soft: rgba(243, 237, 226, 0.08);
+  --btn-primary-bg: #F3EDE2;
+  --btn-primary-text: #141210;
+
+  /* Status Tokens */
+  --success: #3E8A74;
+  --warning: #D97706;
+  --error: #DC2626;
+
+  /* Radii */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-pill: 999px;
+
+  /* Shadows */
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.5);
+"""
+
+COMMON_STYLES = """
 /* Global Font Defaults */
 html, body, [class*="css"], .stApp {
   font-family: 'Geist', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -86,25 +135,66 @@ html, body, [class*="css"], .stApp {
   color: var(--text-primary);
 }
 
-[data-testid="stHeader"],
+/* Header & Controls - sidebar collapse button accessible, toolbar minimal */
 #MainMenu,
 footer {
-  visibility: hidden;
-  height: 0;
+  visibility: hidden !important;
+  height: 0 !important;
 }
 [data-testid="stDecoration"] {
-  display: none;
+  display: none !important;
 }
 [data-testid="stToast"] {
   display: none !important;
 }
 
-/* Sidebar Styling (~300px fixed feel) */
+[data-testid="stHeader"] {
+  background: transparent !important;
+  border: none !important;
+  height: 3rem !important;
+  z-index: 99 !important;
+  display: flex !important;
+  align-items: center !important;
+}
+
+/* Sidebar collapse/expand controls always visible & styled */
+button[aria-label="Expand sidebar"],
+button[aria-label="Collapse sidebar"],
+[data-testid="stSidebarCollapseButton"],
+[data-testid="stSidebarCollapsedControl"],
+[data-testid="collapsedControl"],
+[data-testid="stHeader"] button {
+  visibility: visible !important;
+  display: flex !important;
+  opacity: 1 !important;
+  align-items: center !important;
+  justify-content: center !important;
+  color: var(--text-primary) !important;
+  background: var(--bg-panel) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: var(--radius-sm) !important;
+  box-shadow: var(--shadow-sm) !important;
+  cursor: pointer !important;
+}
+[data-testid="collapsedControl"]:hover,
+[data-testid="stSidebarCollapseButton"]:hover,
+button[aria-label="Expand sidebar"]:hover,
+button[aria-label="Collapse sidebar"]:hover {
+  background: var(--bg-panel-hover) !important;
+  border-color: var(--border-strong) !important;
+}
+[data-testid="stSidebarCollapseButton"] button {
+  color: var(--text-primary) !important;
+}
+
+/* Sidebar Styling (~300px fixed feel when expanded) */
 [data-testid="stSidebar"] {
   background-color: var(--bg-sidebar);
-  border-right: 1px solid var(--border);
-  min-width: 300px;
-  max-width: 320px;
+  border-right: 1px solid var(--border-sidebar);
+}
+[data-testid="stSidebar"][aria-expanded="true"] {
+  min-width: 300px !important;
+  max-width: 320px !important;
 }
 [data-testid="stSidebar"] > div:first-child {
   padding: 1.25rem 1rem 1.5rem;
@@ -112,7 +202,7 @@ footer {
 
 .block-container {
   max-width: 900px;
-  padding: 1.25rem 2rem 1.5rem;
+  padding: 2.5rem 2rem 1.5rem;
 }
 
 /* Brand Block */
@@ -128,8 +218,8 @@ footer {
   width: 2.1rem;
   height: 2.1rem;
   border-radius: var(--radius-sm);
-  background: #1C1917;
-  color: #FAF8F5;
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-text);
   font-size: 1.05rem;
   font-weight: 800;
   box-shadow: var(--shadow-sm);
@@ -165,7 +255,7 @@ footer {
   display: flex;
   align-items: center;
   gap: 0.65rem;
-  background: #FFFFFF;
+  background: var(--bg-panel);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   padding: 0.5rem 0.65rem;
@@ -226,15 +316,15 @@ footer {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  background: #F3EFEA;
-  border: 1px solid #D6CEC2;
+  background: var(--bg-message-user);
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius-pill);
-  color: #292524;
+  color: var(--text-primary);
   font-family: 'IBM Plex Mono', monospace;
   font-size: 0.72rem;
   font-weight: 500;
   padding: 0.25rem 0.65rem;
-  box-shadow: 0 1px 3px rgba(28, 25, 23, 0.03);
+  box-shadow: var(--shadow-sm);
 }
 
 /* Chat Messages */
@@ -261,18 +351,15 @@ footer {
   margin-top: 0.55rem;
 }
 
-/* Header */
+/* Header & Theme Switcher Segmented Control */
 .main-header {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  padding-bottom: 0.6rem;
-  border-bottom: 1px solid var(--border);
-  margin-bottom: 0.85rem;
+  gap: 0.65rem;
 }
 .main-header-title {
   font-family: 'Geist', sans-serif;
-  font-size: 0.88rem;
+  font-size: 0.92rem;
   font-weight: 600;
   color: var(--text-secondary);
 }
@@ -288,9 +375,67 @@ footer {
   border: 1px solid var(--border-strong);
 }
 
+/* Theme Switcher Radio (High-Contrast Segmented Pill) */
+div[data-testid="stRadio"] {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+}
+div[data-testid="stRadio"] > label {
+  display: none !important;
+}
+div[data-testid="stRadio"] > div[role="radiogroup"] {
+  display: inline-flex;
+  gap: 0.35rem;
+  background: var(--bg-sidebar);
+  padding: 0.25rem 0.35rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-strong);
+  align-items: center;
+}
+div[data-testid="stRadio"] label[data-baseweb="radio"] {
+  border-radius: var(--radius-pill);
+  padding: 0.3rem 0.75rem !important;
+  font-family: 'Geist', sans-serif !important;
+  font-size: 0.76rem !important;
+  font-weight: 500 !important;
+  color: var(--text-secondary) !important;
+  cursor: pointer;
+  margin: 0 !important;
+  transition: all 0.15s ease;
+  background: transparent !important;
+}
+div[data-testid="stRadio"] label[data-baseweb="radio"]:hover {
+  color: var(--text-primary) !important;
+}
+div[data-testid="stRadio"] label[data-baseweb="radio"]:has(input:checked) {
+  background: var(--bg-panel) !important;
+  color: var(--text-primary) !important;
+  box-shadow: var(--shadow-sm);
+  font-weight: 600 !important;
+  border: 1px solid var(--border);
+}
+div[data-testid="stRadio"] label[data-baseweb="radio"] > div:first-child {
+  display: none !important;
+}
+div[data-testid="stRadio"] label[data-baseweb="radio"] div[data-testid="stMarkdownContainer"] p {
+  font-size: 0.76rem !important;
+  margin: 0 !important;
+  line-height: 1.2 !important;
+  color: var(--text-secondary) !important;
+  font-weight: 500 !important;
+}
+div[data-testid="stRadio"] label[data-baseweb="radio"]:hover div[data-testid="stMarkdownContainer"] p {
+  color: var(--text-primary) !important;
+}
+div[data-testid="stRadio"] label[data-baseweb="radio"]:has(input:checked) div[data-testid="stMarkdownContainer"] p {
+  color: var(--text-primary) !important;
+  font-weight: 600 !important;
+}
+
 /* Empty State Hero Card (Playfair Display serif title) */
 .empty-state-card {
-  background: #FFFFFF;
+  background: var(--bg-panel);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   padding: 2.2rem 2rem 1.8rem;
@@ -362,8 +507,14 @@ div[data-testid="stTextArea"] textarea {
   line-height: 1.5 !important;
   height: 75px !important;
 }
+div[data-testid="stTextArea"] textarea::placeholder {
+  color: var(--text-muted) !important;
+  opacity: 1 !important;
+  font-family: 'Geist', sans-serif !important;
+  font-size: 0.92rem !important;
+}
 div[data-testid="stTextArea"] textarea:focus {
-  background-color: #FFFFFF !important;
+  background-color: var(--bg-panel) !important;
   border-color: var(--accent) !important;
   box-shadow: 0 0 0 1px var(--accent) !important;
 }
@@ -372,19 +523,22 @@ div[data-testid="stTextArea"] textarea:focus {
 [data-testid="stSidebar"] [data-testid="stFileUploader"] {
   width: 100% !important;
 }
+[data-testid="stSidebar"] [data-testid="stFileUploader"] section,
 [data-testid="stSidebar"] div[data-testid="stFileUploaderDropzone"] {
-  background: #FFFFFF !important;
+  background: var(--bg-panel) !important;
   border: 1px dashed var(--border-strong) !important;
   border-radius: var(--radius-md) !important;
   padding: 0.65rem 0.5rem !important;
   min-height: unset !important;
+  color: var(--text-primary) !important;
 }
 [data-testid="stSidebar"] div[data-testid="stFileUploaderDropzone"] > div {
+  background: transparent !important;
   padding: 0 !important;
   gap: 0.35rem !important;
 }
 [data-testid="stSidebar"] div[data-testid="stFileUploaderDropzone"] button {
-  background: #F3EFEA !important;
+  background: var(--bg-sidebar) !important;
   border: 1px solid var(--border-strong) !important;
   color: var(--text-primary) !important;
   font-family: 'Geist', sans-serif !important;
@@ -412,7 +566,7 @@ div[data-testid="stSlider"] label {
   font-weight: 500 !important;
 }
 
-/* Buttons (Charcoal-Ink Primary & Warm Secondary) */
+/* Buttons (CTA Primary & Secondary) */
 div[data-testid="stButton"] > button,
 div[data-testid="stFormSubmitButton"] > button {
   border-radius: var(--radius-pill);
@@ -422,18 +576,29 @@ div[data-testid="stFormSubmitButton"] > button {
   padding: 0.45rem 1.25rem;
   transition: all 0.2s ease;
   border: 1px solid var(--border);
+  background-color: var(--bg-panel);
+  color: var(--text-primary);
+}
+div[data-testid="stButton"] > button p,
+div[data-testid="stButton"] > button span,
+div[data-testid="stButton"] > button div {
+  color: var(--text-primary) !important;
 }
 div[data-testid="stFormSubmitButton"] > button[kind="primary"] {
-  background-color: var(--accent) !important; /* #1C1917 */
-  border-color: var(--accent) !important;
-  color: #FAF8F5 !important;
-  box-shadow: 0 2px 6px rgba(28, 25, 23, 0.15);
+  background-color: var(--btn-primary-bg) !important;
+  border-color: var(--btn-primary-bg) !important;
+  color: var(--btn-primary-text) !important;
+  box-shadow: var(--shadow-sm);
+}
+div[data-testid="stFormSubmitButton"] > button[kind="primary"] * {
+  color: var(--btn-primary-text) !important;
 }
 div[data-testid="stFormSubmitButton"] > button[kind="primary"]:hover {
-  background-color: var(--accent-strong) !important; /* #0C0A09 */
+  background-color: var(--accent-strong) !important;
   border-color: var(--accent-strong) !important;
+  color: var(--btn-primary-text) !important;
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(28, 25, 23, 0.25);
+  box-shadow: var(--shadow-md);
 }
 div[data-testid="stButton"] > button:hover {
   border-color: var(--accent);
@@ -462,10 +627,11 @@ div[data-testid="stButton"] > button span {
   text-align: center !important;
   font-family: 'Geist', sans-serif !important;
   font-size: 0.82rem !important;
+  color: inherit !important;
 }
 
 [data-testid="stColumn"] div[data-testid="stButton"] > button {
-  background: #FFFFFF !important;
+  background: var(--bg-panel) !important;
   border: 1px solid var(--border) !important;
   color: var(--text-secondary) !important;
   border-radius: var(--radius-md) !important;
@@ -475,14 +641,14 @@ div[data-testid="stButton"] > button span {
 [data-testid="stColumn"] div[data-testid="stButton"] > button:hover {
   border-color: var(--border-strong) !important;
   color: var(--text-primary) !important;
-  background: var(--bg-sidebar) !important;
+  background: var(--bg-panel-hover) !important;
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(28, 25, 23, 0.08) !important;
+  box-shadow: var(--shadow-md) !important;
 }
 
 /* Expanders, Alerts, Status */
 [data-testid="stExpander"] {
-  background: #FFFFFF;
+  background: var(--bg-panel);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   margin-top: 0.65rem;
@@ -491,15 +657,30 @@ div[data-testid="stButton"] > button span {
   border-radius: var(--radius-md);
 }
 [data-testid="stStatusWidget"] {
-  background-color: #FFFFFF;
+  background-color: var(--bg-panel);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-sm);
 }
-</style>
 """
 
-st.markdown(THEME_CSS, unsafe_allow_html=True)
+
+def get_theme_css(theme_mode: str = "beige") -> str:
+    is_dark = str(theme_mode).lower() in ("dark", "true", "1")
+    tokens = DARK_THEME_TOKENS if is_dark else BEIGE_THEME_TOKENS
+    return f"""<style>
+@import url('https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,500;0,600;1,500;1,600&display=swap');
+
+:root {{
+{tokens}
+}}
+
+{COMMON_STYLES}
+</style>"""
+
+
+# Module-level default theme CSS for imports and static analysis
+THEME_CSS = get_theme_css("beige")
 
 
 # -----------------------------------------------------------------------------
@@ -631,14 +812,20 @@ def init_session_state() -> None:
         "run_error": None,
         "last_ingested_sig": None,
         "last_ingest_msg": None,
+        "theme_mode": "beige",
     }
     for key, value in defaults.items():
         if key not in st.session_state:
             st.session_state[key] = value
 
+    if "theme_mode_radio" not in st.session_state:
+        st.session_state.theme_mode_radio = (
+            "Dark" if st.session_state.theme_mode == "dark" else "Light (Beige)"
+        )
+
 
 # -----------------------------------------------------------------------------
-# 5. Sidebar Component (Section 5 Detailed Spec - Discourse Aesthetic)
+# 5. Sidebar Component (Discourse Aesthetic - Collapsible & Expandable)
 # -----------------------------------------------------------------------------
 def render_sidebar() -> None:
     with st.sidebar:
@@ -773,18 +960,50 @@ def render_sidebar() -> None:
 
 
 # -----------------------------------------------------------------------------
-# 6. Main Area Components (Discourse AI Editorial Aesthetic)
+# 6. Main Area Components (Discourse AI Editorial Aesthetic & Theme Switcher)
 # -----------------------------------------------------------------------------
+def on_theme_change() -> None:
+    selected = st.session_state.get("theme_mode_radio")
+    st.session_state.theme_mode = "dark" if selected == "Dark" else "beige"
+
+
 def render_header() -> None:
-    st.markdown(
-        """
-        <div class="main-header">
-          <div class="main-header-title">Document Intelligence</div>
-          <div class="main-header-badge">✦ Discourse AI</div>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
+    col_left, col_mid, col_right = st.columns([2.8, 1.1, 1.4], vertical_alignment="center")
+    with col_left:
+        st.markdown(
+            """
+            <div class="main-header">
+              <div class="main-header-title">Document Intelligence</div>
+              <div class="main-header-badge">✦ Discourse AI</div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+    with col_mid:
+        if st.button("☰ Sidebar", key="btn_toggle_sidebar", help="Toggle Knowledge Base Sidebar", use_container_width=True):
+            components.html(
+                """
+                <script>
+                const doc = window.parent.document;
+                const toggle = doc.querySelector('button[aria-label="Expand sidebar"], button[aria-label="Collapse sidebar"], [data-testid="stSidebarCollapseButton"] button, [data-testid="stSidebarCollapsedControl"] button');
+                if (toggle) {
+                    toggle.click();
+                }
+                </script>
+                """,
+                height=0,
+                width=0,
+            )
+    with col_right:
+        st.radio(
+            "Theme Mode",
+            options=["Light (Beige)", "Dark"],
+            index=0 if st.session_state.get("theme_mode", "beige") == "beige" else 1,
+            horizontal=True,
+            label_visibility="collapsed",
+            key="theme_mode_radio",
+            on_change=on_theme_change,
+        )
 
 
 def render_empty_state() -> None:
@@ -987,6 +1206,7 @@ def handle_pending_status_ui() -> None:
 # -----------------------------------------------------------------------------
 def main() -> None:
     init_session_state()
+    st.markdown(get_theme_css(st.session_state.theme_mode), unsafe_allow_html=True)
     render_sidebar()
     render_header()
 

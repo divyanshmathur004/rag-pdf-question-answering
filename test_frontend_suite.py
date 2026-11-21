@@ -20,29 +20,46 @@ class TestFrontendSpecAudit(unittest.TestCase):
         self.assertFalse(Path("new_streamlit_app.py").exists(), "new_streamlit_app.py should be removed.")
 
     def test_02_discourse_css_tokens_and_typography(self):
-        """Verify all Discourse AI CSS tokens and Google Fonts imports are present."""
+        """Verify all Discourse AI CSS tokens (Beige & Dark) and Google Fonts imports are present."""
         code = Path("streamlit_app.py").read_text(encoding="utf-8")
         expected_items = [
+            # Google Fonts
             "fonts.googleapis.com/css2?family=Geist",
             "IBM+Plex+Mono",
             "Playfair+Display",
-            "--bg-app: #FAF8F5",
-            "--bg-sidebar: #F3EFEA",
-            "--bg-panel: #FFFFFF",
-            "--bg-message-user: #F3EFEA",
-            "--bg-message-assistant: #FFFFFF",
-            "--border: #E5DFD6",
-            "--border-strong: #D6CEC2",
-            "--text-primary: #1C1917",
-            "--text-secondary: #57534E",
-            "--text-muted: #8A8178",
-            "--accent: #1C1917",
-            "--success: #2F6F5E",
-            "--warning: #B45309",
-            "--error: #B91C1C",
+            # Rich Warm Beige / Parchment Tokens
+            "--bg-app: #EDE4D3",
+            "--bg-sidebar: #E3D8C3",
+            "--bg-panel: #F6F0E4",
+            "--bg-message-user: #DFD2B8",
+            "--bg-message-assistant: #F6F0E4",
+            "--border: #D5C8B2",
+            "--border-strong: #CFC2AA",
+            "--text-primary: #231E19",
+            "--text-secondary: #574E44",
+            "--text-muted: #7A6F62",
+            "--accent: #231E19",
+            "--btn-primary-bg: #231E19",
+            "--btn-primary-text: #F6F0E4",
+            # True Dark Mode Tokens
+            "--bg-app: #141210",
+            "--bg-sidebar: #1B1815",
+            "--bg-panel: #1F1B18",
+            "--bg-message-user: #2A241F",
+            "--bg-message-assistant: #1F1B18",
+            "--border: #332D27",
+            "--border-strong: #423B33",
+            "--text-primary: #F3EDE2",
+            "--text-secondary: #BEB4A5",
+            "--text-muted: #8A8073",
+            "--accent: #F3EDE2",
+            "--btn-primary-bg: #F3EDE2",
+            "--btn-primary-text: #141210",
+            # Typography & Selectors
             "font-family: 'Playfair Display'",
             "font-family: 'Geist'",
             "font-family: 'IBM Plex Mono'",
+            "textarea::placeholder",
         ]
         for item in expected_items:
             self.assertIn(item, code, f"Missing required Discourse style token: {item}")
@@ -74,6 +91,7 @@ class TestFrontendSpecAudit(unittest.TestCase):
             "run_error",
             "last_ingested_sig",
             "last_ingest_msg",
+            "theme_mode",
         }
         code = Path("streamlit_app.py").read_text(encoding="utf-8")
         tree = ast.parse(code)
@@ -160,7 +178,9 @@ class TestStreamlitAppTest(unittest.TestCase):
     def test_09_empty_question_validation(self):
         """Submitting an empty question shows warning and does not alter history."""
         self.at.text_area(key="last_question").input("   ").run()
-        self.at.button[3].click().run()  # Submit button in composer form
+        # Find the form submit button for the composer
+        submit_btn = next(b for b in self.at.button if "Generate answer" in b.label)
+        submit_btn.click().run()
         self.assertEqual(len(self.at.session_state.chat_history), 0)
         self.assertTrue(len(self.at.warning) > 0)
 
@@ -224,6 +244,41 @@ class TestStreamlitAppTest(unittest.TestCase):
         self.assertIn("doc_failed.pdf", all_sidebar_html)
         self.assertIn("status-dot pending", all_sidebar_html)
         self.assertIn("status-dot failed", all_sidebar_html)
+
+    def test_14_theme_switcher_and_dark_mode(self):
+        """Verify theme switcher radio exists, defaults to beige, and transitions to dark mode."""
+        self.assertEqual(self.at.session_state.theme_mode, "beige")
+        theme_radio = self.at.radio(key="theme_mode_radio")
+        self.assertIsNotNone(theme_radio)
+        self.assertEqual(theme_radio.value, "Light (Beige)")
+
+        # Switch to Dark Mode
+        theme_radio.set_value("Dark").run()
+        self.assertEqual(self.at.session_state.theme_mode, "dark")
+
+        # Verify dark theme CSS generation
+        dark_css = streamlit_app.get_theme_css("dark")
+        self.assertIn("--bg-app: #141210", dark_css)
+        self.assertIn("--text-primary: #F3EDE2", dark_css)
+
+    def test_15_sidebar_and_header_controls_visibility(self):
+        """Verify sidebar collapse button and fallback toggle are explicitly styled and accessible."""
+        code = Path("streamlit_app.py").read_text(encoding="utf-8")
+        self.assertIn('button[aria-label="Expand sidebar"]', code)
+        self.assertIn('[data-testid="stSidebarCollapseButton"]', code)
+        self.assertIn('btn_toggle_sidebar', code)
+        self.assertIn('[data-testid="stHeader"]', code)
+        self.assertIn('border: none !important;', code)
+        self.assertIn('background: transparent !important;', code)
+
+    def test_16_sidebar_elements_rendered_in_session(self):
+        """Verify sidebar contains brand, knowledge base list, upload form, and status."""
+        self.assertGreater(len(self.at.sidebar.markdown), 0, "Sidebar should render markdown elements")
+        sidebar_texts = [m.value for m in self.at.sidebar.markdown]
+        all_sidebar = " ".join(sidebar_texts)
+        self.assertIn("KNOWLEDGE BASE", all_sidebar)
+        self.assertIn("UPLOAD DOCUMENTS", all_sidebar)
+        self.assertIn("STATUS", all_sidebar)
 
 
 if __name__ == "__main__":
