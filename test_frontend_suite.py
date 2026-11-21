@@ -1,6 +1,6 @@
 """
 Comprehensive Audit & Test Suite for RAG Workspace Frontend
-Tests compliance against RAG_WORKSPACE_IMPLEMENTATION_SPEC.md (v2.1 Final)
+Tests compliance against Discourse AI Chatbot UI Kit Aesthetic & Specification
 """
 import ast
 from pathlib import Path
@@ -14,48 +14,38 @@ import streamlit_app
 
 class TestFrontendSpecAudit(unittest.TestCase):
 
-    def test_01_file_alignment(self):
-        """Ensure streamlit_app.py and new_streamlit_app.py are 100% byte-aligned."""
-        app1 = Path("streamlit_app.py").read_text(encoding="utf-8")
-        app2 = Path("new_streamlit_app.py").read_text(encoding="utf-8")
-        self.assertEqual(app1, app2, "streamlit_app.py and new_streamlit_app.py must be completely identical.")
+    def test_01_single_entrypoint(self):
+        """Ensure streamlit_app.py exists and legacy new_streamlit_app.py is removed."""
+        self.assertTrue(Path("streamlit_app.py").exists(), "streamlit_app.py must be present.")
+        self.assertFalse(Path("new_streamlit_app.py").exists(), "new_streamlit_app.py should be removed.")
 
-    def test_02_css_tokens(self):
-        """Verify all exact CSS tokens from Section 2 are present."""
+    def test_02_discourse_css_tokens_and_typography(self):
+        """Verify all Discourse AI CSS tokens and Google Fonts imports are present."""
         code = Path("streamlit_app.py").read_text(encoding="utf-8")
-        expected_tokens = [
-            "--bg-app: #0f172a",
-            "--bg-sidebar: #0b1220",
-            "--bg-panel: #111827",
-            "--bg-panel-hover: #1e293b",
-            "--bg-message-user: rgba(56, 189, 248, 0.10)",
-            "--bg-message-assistant: #1e293b",
-            "--bg-composer: #0f172a",
-            "--bg-empty: rgba(15, 23, 42, 0.65)",
-            "--bg-upload: linear-gradient(145deg, rgba(52, 83, 142, 0.16), rgba(21, 27, 38, 0.9))",
-            "--border: rgba(148, 163, 184, 0.14)",
-            "--border-strong: rgba(148, 163, 184, 0.22)",
-            "--border-accent: rgba(56, 189, 248, 0.35)",
-            "--border-dashed: rgba(138, 180, 255, 0.42)",
-            "--text-primary: #f1f5f9",
-            "--text-secondary: #94a3b8",
-            "--text-muted: #64748b",
-            "--text-accent: #38bdf8",
-            "--accent: #38bdf8",
-            "--accent-strong: #0ea5e9",
-            "--accent-soft: rgba(56, 189, 248, 0.12)",
-            "--success: #34d399",
-            "--warning: #fbbf24",
-            "--error: #f87171",
-            "--radius-sm: 8px",
-            "--radius-md: 12px",
-            "--radius-lg: 16px",
-            "--radius-pill: 999px",
-            "--shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.15)",
-            "--shadow-md: 0 12px 32px rgba(0, 0, 0, 0.22)",
+        expected_items = [
+            "fonts.googleapis.com/css2?family=Geist",
+            "IBM+Plex+Mono",
+            "Playfair+Display",
+            "--bg-app: #FAF8F5",
+            "--bg-sidebar: #F3EFEA",
+            "--bg-panel: #FFFFFF",
+            "--bg-message-user: #F3EFEA",
+            "--bg-message-assistant: #FFFFFF",
+            "--border: #E5DFD6",
+            "--border-strong: #D6CEC2",
+            "--text-primary: #1C1917",
+            "--text-secondary: #57534E",
+            "--text-muted: #8A8178",
+            "--accent: #1C1917",
+            "--success: #2F6F5E",
+            "--warning: #B45309",
+            "--error: #B91C1C",
+            "font-family: 'Playfair Display'",
+            "font-family: 'Geist'",
+            "font-family: 'IBM Plex Mono'",
         ]
-        for token in expected_tokens:
-            self.assertIn(token, code, f"Missing required CSS token: {token}")
+        for item in expected_items:
+            self.assertIn(item, code, f"Missing required Discourse style token: {item}")
 
     def test_03_helper_functions_exist(self):
         """Verify all 8 Section 8 helper functions are present."""
@@ -73,7 +63,7 @@ class TestFrontendSpecAudit(unittest.TestCase):
             self.assertTrue(hasattr(streamlit_app, helper), f"Missing helper function: {helper}")
 
     def test_04_session_state_defaults_schema(self):
-        """Verify session state defaults schema matches Section 4 exactly."""
+        """Verify session state defaults schema matches specification."""
         expected_keys = {
             "active_docs",
             "chat_history",
@@ -227,7 +217,6 @@ class TestStreamlitAppTest(unittest.TestCase):
             {"name": "doc_failed.pdf", "meta": "300 KB · Failed", "status": "failed"},
         ]
         self.at.run()
-        # Verify markdown in sidebar renders doc rows with status dots
         sidebar_markdowns = [m.value for m in self.at.sidebar.markdown]
         all_sidebar_html = " ".join(sidebar_markdowns)
         self.assertIn("doc_indexed.pdf", all_sidebar_html)

@@ -23,53 +23,61 @@ st.set_page_config(
 )
 
 # -----------------------------------------------------------------------------
-# 2. Design System CSS (Discourse AI Chatbot UI Kit tokens - Section 2)
+# 2. Design System CSS (Discourse AI Chatbot UI Kit - Cream & Puddle Tokens)
 # -----------------------------------------------------------------------------
 THEME_CSS = """
 <style>
+@import url('https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,500;0,600;1,500;1,600&display=swap');
+
 :root {
-  /* Backgrounds */
-  --bg-app: #0f172a;
-  --bg-sidebar: #0b1220;
-  --bg-panel: #111827;
-  --bg-panel-hover: #1e293b;
-  --bg-message-user: rgba(56, 189, 248, 0.10);
-  --bg-message-assistant: #1e293b;
-  --bg-composer: #0f172a;
-  --bg-empty: rgba(15, 23, 42, 0.65);
-  --bg-upload: linear-gradient(145deg, rgba(52, 83, 142, 0.16), rgba(21, 27, 38, 0.9));
+  /* Discourse Backgrounds (Cream & Puddle) */
+  --bg-app: #FAF8F5;
+  --bg-sidebar: #F3EFEA;
+  --bg-panel: #FFFFFF;
+  --bg-panel-hover: #EFE9E1;
+  --bg-message-user: #F3EFEA;
+  --bg-message-assistant: #FFFFFF;
+  --bg-composer: #FFFFFF;
+  --bg-empty: #FFFFFF;
+  --bg-upload: #FAF8F5;
 
-  /* Borders */
-  --border: rgba(148, 163, 184, 0.14);
-  --border-strong: rgba(148, 163, 184, 0.22);
-  --border-accent: rgba(56, 189, 248, 0.35);
-  --border-dashed: rgba(138, 180, 255, 0.42);
+  /* Discourse Borders */
+  --border: #E5DFD6;
+  --border-strong: #D6CEC2;
+  --border-accent: #1C1917;
+  --border-dashed: #D6CEC2;
 
-  /* Text */
-  --text-primary: #f1f5f9;
-  --text-secondary: #94a3b8;
-  --text-muted: #64748b;
-  --text-accent: #38bdf8;
+  /* Discourse Text Hierarchy */
+  --text-primary: #1C1917;
+  --text-secondary: #57534E;
+  --text-muted: #8A8178;
+  --text-accent: #1C1917;
 
-  /* Accent */
-  --accent: #38bdf8;
-  --accent-strong: #0ea5e9;
-  --accent-soft: rgba(56, 189, 248, 0.12);
+  /* Discourse Accent & Controls */
+  --accent: #1C1917;
+  --accent-strong: #0C0A09;
+  --accent-soft: rgba(28, 25, 23, 0.05);
 
-  /* Status */
-  --success: #34d399;
-  --warning: #fbbf24;
-  --error: #f87171;
+  /* Status Tokens (Warm Sage, Amber, Red) */
+  --success: #2F6F5E;
+  --warning: #B45309;
+  --error: #B91C1C;
 
   /* Radii */
   --radius-sm: 8px;
   --radius-md: 12px;
-  --radius-lg: 16px;
+  --radius-lg: 20px;
   --radius-pill: 999px;
 
   /* Shadows */
-  --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.15);
-  --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.22);
+  --shadow-sm: 0 2px 8px rgba(28, 25, 23, 0.04);
+  --shadow-md: 0 8px 28px rgba(28, 25, 23, 0.06);
+}
+
+/* Global Font Defaults */
+html, body, [class*="css"], .stApp {
+  font-family: 'Geist', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  color: var(--text-primary);
 }
 
 /* App Background & Base Layout */
@@ -91,6 +99,7 @@ footer {
   display: none !important;
 }
 
+/* Sidebar Styling (~300px fixed feel) */
 [data-testid="stSidebar"] {
   background-color: var(--bg-sidebar);
   border-right: 1px solid var(--border);
@@ -106,7 +115,7 @@ footer {
   padding: 1.25rem 2rem 1.5rem;
 }
 
-/* Brand */
+/* Brand Block */
 .brand {
   display: flex;
   align-items: center;
@@ -116,36 +125,39 @@ footer {
 .brand-mark {
   display: grid;
   place-items: center;
-  width: 2rem;
-  height: 2rem;
+  width: 2.1rem;
+  height: 2.1rem;
   border-radius: var(--radius-sm);
-  background: linear-gradient(135deg, var(--accent), var(--accent-strong));
-  color: #0f172a;
+  background: #1C1917;
+  color: #FAF8F5;
   font-size: 1.05rem;
   font-weight: 800;
   box-shadow: var(--shadow-sm);
 }
 .brand-name {
   color: var(--text-primary);
+  font-family: 'Geist', sans-serif;
   font-size: 1rem;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.01em;
   line-height: 1.2;
 }
 .brand-subtitle {
   color: var(--text-muted);
+  font-family: 'Geist', sans-serif;
   font-size: 0.72rem;
   margin-top: 0.1rem;
 }
 
-/* Headings */
+/* Section Headings (IBM Plex Mono) */
 .side-heading {
   color: var(--text-muted);
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  margin: 1.1rem 0 0.45rem;
+  margin: 1.15rem 0 0.45rem;
 }
 
 /* Document Row */
@@ -153,18 +165,21 @@ footer {
   display: flex;
   align-items: center;
   gap: 0.65rem;
-  background: rgba(148, 163, 184, 0.05);
+  background: #FFFFFF;
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
-  padding: 0.45rem 0.6rem;
+  padding: 0.5rem 0.65rem;
   margin-bottom: 0.35rem;
-  transition: background 0.15s ease;
+  box-shadow: var(--shadow-sm);
+  transition: all 0.15s ease;
 }
 .doc-row:hover {
   background: var(--bg-panel-hover);
+  border-color: var(--border-strong);
 }
 .doc-name {
   color: var(--text-primary);
+  font-family: 'Geist', sans-serif;
   font-size: 0.78rem;
   font-weight: 500;
   overflow: hidden;
@@ -174,14 +189,15 @@ footer {
 }
 .doc-meta {
   color: var(--text-muted);
+  font-family: 'IBM Plex Mono', monospace;
   font-size: 0.68rem;
   margin-top: 0.1rem;
 }
 
-/* Status Dot */
+/* Status Dot Indicators */
 .status-dot {
-  width: 0.48rem;
-  height: 0.48rem;
+  width: 0.5rem;
+  height: 0.5rem;
   border-radius: var(--radius-pill);
   background: var(--success);
   flex-shrink: 0;
@@ -194,11 +210,12 @@ footer {
 }
 .status-copy {
   color: var(--text-secondary);
+  font-family: 'Geist', sans-serif;
   font-size: 0.78rem;
   line-height: 1.35;
 }
 
-/* Source Pills */
+/* Source Pills (IBM Plex Mono) */
 .source-list {
   display: flex;
   flex-wrap: wrap;
@@ -209,13 +226,15 @@ footer {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  background: var(--accent-soft);
-  border: 1px solid var(--border-accent);
+  background: #F3EFEA;
+  border: 1px solid #D6CEC2;
   border-radius: var(--radius-pill);
-  color: var(--text-accent);
-  font-size: 0.75rem;
+  color: #292524;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.72rem;
   font-weight: 500;
   padding: 0.25rem 0.65rem;
+  box-shadow: 0 1px 3px rgba(28, 25, 23, 0.03);
 }
 
 /* Chat Messages */
@@ -223,24 +242,26 @@ footer {
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   margin-bottom: 0.85rem;
-  padding: 0.95rem 1.15rem;
+  padding: 1rem 1.25rem;
   box-shadow: var(--shadow-sm);
 }
 [data-testid="stChatMessage"]:has([data-testid="chatAvatarIcon-user"]) {
   background-color: var(--bg-message-user);
-  border-color: var(--border-accent);
+  border-color: var(--border);
 }
 [data-testid="stChatMessage"]:has([data-testid="chatAvatarIcon-assistant"]) {
   background-color: var(--bg-message-assistant);
-  border-color: var(--border-strong);
+  border-color: var(--border);
+  box-shadow: var(--shadow-sm);
 }
 .message-meta {
   color: var(--text-muted);
+  font-family: 'IBM Plex Mono', monospace;
   font-size: 0.72rem;
   margin-top: 0.55rem;
 }
 
-/* Thin Header */
+/* Header */
 .main-header {
   display: flex;
   justify-content: space-between;
@@ -250,69 +271,75 @@ footer {
   margin-bottom: 0.85rem;
 }
 .main-header-title {
+  font-family: 'Geist', sans-serif;
   font-size: 0.88rem;
   font-weight: 600;
   color: var(--text-secondary);
 }
 .main-header-badge {
+  font-family: 'IBM Plex Mono', monospace;
   font-size: 0.7rem;
-  font-weight: 600;
-  letter-spacing: 0.05em;
+  font-weight: 500;
+  letter-spacing: 0.04em;
   padding: 0.2rem 0.55rem;
   border-radius: var(--radius-pill);
-  background: var(--accent-soft);
-  color: var(--accent);
-  border: 1px solid var(--border-accent);
+  background: var(--bg-sidebar);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-strong);
 }
 
-/* Empty State */
+/* Empty State Hero Card (Playfair Display serif title) */
 .empty-state-card {
-  background: var(--bg-empty);
+  background: #FFFFFF;
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  padding: 1.8rem 1.8rem 1.4rem;
+  padding: 2.2rem 2rem 1.8rem;
   text-align: center;
   margin: 0.25rem 0 0.85rem;
   box-shadow: var(--shadow-md);
 }
 .empty-eyebrow {
-  color: var(--accent);
+  color: var(--text-muted);
+  font-family: 'IBM Plex Mono', monospace;
   font-size: 0.72rem;
-  font-weight: 700;
+  font-weight: 500;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  margin-bottom: 0.45rem;
+  margin-bottom: 0.5rem;
 }
 .empty-title {
   color: var(--text-primary);
-  font-size: 1.55rem;
-  font-weight: 700;
-  letter-spacing: -0.025em;
-  margin-bottom: 0.55rem;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 1.95rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  margin-bottom: 0.65rem;
   line-height: 1.25;
 }
 .empty-desc {
   color: var(--text-secondary);
-  font-size: 0.88rem;
-  line-height: 1.55;
+  font-family: 'Geist', sans-serif;
+  font-size: 0.92rem;
+  line-height: 1.6;
   max-width: 520px;
   margin: 0 auto;
 }
 .suggested-section-label {
   color: var(--text-muted);
-  font-size: 0.72rem;
-  font-weight: 600;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.7rem;
+  font-weight: 500;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  margin: 0.75rem 0 0.45rem;
+  margin: 0.85rem 0 0.5rem;
 }
 
-/* Composer Form (Directly styled, no empty wrapper) */
+/* Sleek Rounded 20px Discourse Prompt Card */
 .main form[data-testid="stForm"] {
   background: var(--bg-composer);
   border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  padding: 1rem 1.15rem 0.75rem;
+  border-radius: var(--radius-lg); /* 20px */
+  padding: 1.25rem 1.4rem 1rem;
   margin-top: 0.85rem;
   box-shadow: var(--shadow-md);
 }
@@ -326,27 +353,30 @@ footer {
 }
 
 div[data-testid="stTextArea"] textarea {
-  background-color: var(--bg-panel) !important;
+  background-color: var(--bg-sidebar) !important;
   border: 1px solid var(--border) !important;
   border-radius: var(--radius-md) !important;
   color: var(--text-primary) !important;
-  font-size: 0.9rem !important;
+  font-family: 'Geist', sans-serif !important;
+  font-size: 0.92rem !important;
+  line-height: 1.5 !important;
   height: 75px !important;
 }
 div[data-testid="stTextArea"] textarea:focus {
+  background-color: #FFFFFF !important;
   border-color: var(--accent) !important;
   box-shadow: 0 0 0 1px var(--accent) !important;
 }
 
-/* Sidebar File Uploader (Optimized for 300px sidebar) */
+/* Sidebar File Uploader (300px sidebar fit) */
 [data-testid="stSidebar"] [data-testid="stFileUploader"] {
   width: 100% !important;
 }
 [data-testid="stSidebar"] div[data-testid="stFileUploaderDropzone"] {
-  background: var(--bg-upload) !important;
-  border: 1px dashed var(--border-dashed) !important;
+  background: #FFFFFF !important;
+  border: 1px dashed var(--border-strong) !important;
   border-radius: var(--radius-md) !important;
-  padding: 0.6rem 0.45rem !important;
+  padding: 0.65rem 0.5rem !important;
   min-height: unset !important;
 }
 [data-testid="stSidebar"] div[data-testid="stFileUploaderDropzone"] > div {
@@ -354,32 +384,39 @@ div[data-testid="stTextArea"] textarea:focus {
   gap: 0.35rem !important;
 }
 [data-testid="stSidebar"] div[data-testid="stFileUploaderDropzone"] button {
+  background: #F3EFEA !important;
+  border: 1px solid var(--border-strong) !important;
+  color: var(--text-primary) !important;
+  font-family: 'Geist', sans-serif !important;
   font-size: 0.74rem !important;
   padding: 0.3rem 0.65rem !important;
-  min-height: unset !important;
-  height: auto !important;
   border-radius: var(--radius-pill) !important;
   white-space: nowrap !important;
 }
 [data-testid="stSidebar"] div[data-testid="stFileUploaderDropzone"] span {
+  color: var(--text-secondary) !important;
+  font-family: 'Geist', sans-serif !important;
   font-size: 0.72rem !important;
   line-height: 1.3 !important;
 }
 [data-testid="stSidebar"] div[data-testid="stFileUploaderDropzone"] small {
+  font-family: 'IBM Plex Mono', monospace !important;
   font-size: 0.65rem !important;
   color: var(--text-muted) !important;
 }
 
 div[data-testid="stSlider"] label {
   color: var(--text-secondary) !important;
+  font-family: 'Geist', sans-serif !important;
   font-size: 0.78rem !important;
-  font-weight: 600 !important;
+  font-weight: 500 !important;
 }
 
-/* Buttons */
+/* Buttons (Charcoal-Ink Primary & Warm Secondary) */
 div[data-testid="stButton"] > button,
 div[data-testid="stFormSubmitButton"] > button {
   border-radius: var(--radius-pill);
+  font-family: 'Geist', sans-serif;
   font-weight: 600;
   font-size: 0.86rem;
   padding: 0.45rem 1.25rem;
@@ -387,18 +424,19 @@ div[data-testid="stFormSubmitButton"] > button {
   border: 1px solid var(--border);
 }
 div[data-testid="stFormSubmitButton"] > button[kind="primary"] {
-  background-color: var(--accent-strong);
-  border-color: var(--accent-strong);
-  color: #0f172a;
+  background-color: var(--accent) !important; /* #1C1917 */
+  border-color: var(--accent) !important;
+  color: #FAF8F5 !important;
+  box-shadow: 0 2px 6px rgba(28, 25, 23, 0.15);
 }
 div[data-testid="stFormSubmitButton"] > button[kind="primary"]:hover {
-  background-color: var(--accent);
-  border-color: var(--accent);
+  background-color: var(--accent-strong) !important; /* #0C0A09 */
+  border-color: var(--accent-strong) !important;
   transform: translateY(-1px);
-  box-shadow: 0 4px 14px rgba(56, 189, 248, 0.35);
+  box-shadow: 0 4px 12px rgba(28, 25, 23, 0.25);
 }
 div[data-testid="stButton"] > button:hover {
-  border-color: var(--border-accent);
+  border-color: var(--accent);
   color: var(--text-primary);
   transform: translateY(-1px);
 }
@@ -422,26 +460,29 @@ div[data-testid="stButton"] > button span {
   overflow: visible !important;
   line-height: 1.35 !important;
   text-align: center !important;
+  font-family: 'Geist', sans-serif !important;
   font-size: 0.82rem !important;
 }
 
 [data-testid="stColumn"] div[data-testid="stButton"] > button {
-  background: rgba(30, 41, 59, 0.65) !important;
+  background: #FFFFFF !important;
   border: 1px solid var(--border) !important;
   color: var(--text-secondary) !important;
   border-radius: var(--radius-md) !important;
+  box-shadow: var(--shadow-sm) !important;
   width: 100% !important;
 }
 [data-testid="stColumn"] div[data-testid="stButton"] > button:hover {
-  border-color: var(--accent) !important;
+  border-color: var(--border-strong) !important;
   color: var(--text-primary) !important;
-  background: var(--bg-panel-hover) !important;
+  background: var(--bg-sidebar) !important;
   transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(28, 25, 23, 0.08) !important;
 }
 
 /* Expanders, Alerts, Status */
 [data-testid="stExpander"] {
-  background: transparent;
+  background: #FFFFFF;
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   margin-top: 0.65rem;
@@ -450,9 +491,10 @@ div[data-testid="stButton"] > button span {
   border-radius: var(--radius-md);
 }
 [data-testid="stStatusWidget"] {
-  background-color: var(--bg-panel);
+  background-color: #FFFFFF;
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
 }
 </style>
 """
@@ -461,7 +503,7 @@ st.markdown(THEME_CSS, unsafe_allow_html=True)
 
 
 # -----------------------------------------------------------------------------
-# 3. Helper Functions (Section 8 Required Helpers)
+# 3. Helper Functions (Section 8 Required Helpers - Kept 100% Intact)
 # -----------------------------------------------------------------------------
 @st.cache_resource
 def get_inngest_client() -> inngest.Inngest:
@@ -576,7 +618,7 @@ def update_document_list(paths: list[Path]) -> None:
 
 
 # -----------------------------------------------------------------------------
-# 4. Session State Initialization (Section 4 Exact Schema)
+# 4. Session State Initialization (Exact Schema)
 # -----------------------------------------------------------------------------
 def init_session_state() -> None:
     defaults: dict[str, Any] = {
@@ -596,7 +638,7 @@ def init_session_state() -> None:
 
 
 # -----------------------------------------------------------------------------
-# 5. Sidebar Component (Section 5 Detailed Spec)
+# 5. Sidebar Component (Section 5 Detailed Spec - Discourse Aesthetic)
 # -----------------------------------------------------------------------------
 def render_sidebar() -> None:
     with st.sidebar:
@@ -731,14 +773,14 @@ def render_sidebar() -> None:
 
 
 # -----------------------------------------------------------------------------
-# 6. Main Area Components (Section 6 Detailed Spec)
+# 6. Main Area Components (Discourse AI Editorial Aesthetic)
 # -----------------------------------------------------------------------------
 def render_header() -> None:
     st.markdown(
         """
         <div class="main-header">
           <div class="main-header-title">Document Intelligence</div>
-          <div class="main-header-badge">✦ Qdrant + Gemini</div>
+          <div class="main-header-badge">✦ Discourse AI</div>
         </div>
         """,
         unsafe_allow_html=True,
@@ -750,10 +792,10 @@ def render_empty_state() -> None:
         """
         <div class="empty-state-card">
           <div class="empty-eyebrow">Ask your PDFs</div>
-          <div class="empty-title">Ask questions grounded in your documents</div>
+          <div class="empty-title">What can I help you explore today?</div>
           <div class="empty-desc">
             Answers are generated strictly from passages retrieved in your indexed PDFs.
-            Pick a suggested inquiry below or compose your own question.
+            Pick an inquiry below or compose your question.
           </div>
           <div class="suggested-section-label">Suggested Questions</div>
         </div>
@@ -808,7 +850,7 @@ def render_composer() -> None:
     with st.form("composer_form", clear_on_submit=False):
         question_text = st.text_area(
             "Question",
-            placeholder="Type your question here (e.g. What are the key findings?)...",
+            placeholder="Ask anything about your indexed documents...",
             height=75,
             key="last_question",
             label_visibility="collapsed",
