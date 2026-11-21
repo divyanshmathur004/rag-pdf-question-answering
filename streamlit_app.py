@@ -1022,14 +1022,17 @@ def render_empty_state() -> None:
     with col1:
         if st.button("What are the key findings?", key="btn_sq_1", use_container_width=True):
             st.session_state.last_question = "What are the key findings?"
+            st.session_state.clear_question_on_next_run = False
             st.rerun()
     with col2:
         if st.button("Summarize the main recommendations", key="btn_sq_2", use_container_width=True):
             st.session_state.last_question = "Summarize the main recommendations"
+            st.session_state.clear_question_on_next_run = False
             st.rerun()
     with col3:
         if st.button("What risks or limitations are mentioned?", key="btn_sq_3", use_container_width=True):
             st.session_state.last_question = "What risks or limitations are mentioned?"
+            st.session_state.clear_question_on_next_run = False
             st.rerun()
 
 
@@ -1062,6 +1065,11 @@ def render_chat_history() -> None:
 
 
 def render_composer() -> None:
+    # Reset question box if flagged from a previously completed query
+    if st.session_state.get("clear_question_on_next_run"):
+        st.session_state.last_question = ""
+        st.session_state.clear_question_on_next_run = False
+
     with st.form("composer_form", clear_on_submit=False):
         question_text = st.text_area(
             "Question",
@@ -1093,7 +1101,6 @@ def render_composer() -> None:
             st.warning("Please enter a question before generating an answer.")
             return
 
-        st.session_state.last_question = cleaned_question
         st.session_state.last_top_k = int(top_k)
         st.session_state.pending_status = None
         st.session_state.run_error = None
@@ -1138,7 +1145,7 @@ def render_composer() -> None:
             })
             st.session_state.pending_status = None
             st.session_state.run_error = None
-            st.session_state.last_question = ""
+            st.session_state.clear_question_on_next_run = True
             st.rerun()
         elif outcome == "pending":
             st.session_state.pending_status = payload or "Running"

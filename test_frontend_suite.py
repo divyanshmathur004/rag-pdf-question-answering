@@ -301,6 +301,36 @@ class TestStreamlitAppTest(unittest.TestCase):
         self.assertIn("UPLOAD DOCUMENTS", all_sidebar)
         self.assertIn("STATUS", all_sidebar)
 
+    def test_17_custom_question_submission_no_widget_error(self):
+        """Regression test for Bug #1: submitting custom question must not raise StreamlitWidgetAlreadyInstantiatedError."""
+        self.at.text_area(key="last_question").input("what is natural language processing, how is it used in AI")
+        submit_btn = next(b for b in self.at.button if "Generate answer" in b.label)
+        submit_btn.click().run()
+
+        # Check zero exceptions occurred during query submission
+        self.assertEqual(len(self.at.exception), 0, f"Encountered unexpected exception: {self.at.exception}")
+        self.assertEqual(len(self.at.session_state.chat_history), 2)
+        self.assertEqual(self.at.session_state.chat_history[0]["content"], "what is natural language processing, how is it used in AI")
+        self.assertTrue(len(self.at.session_state.chat_history[1]["content"]) > 0)
+
+        # Verify clear on next run works without widget errors
+        self.at.run()
+        self.assertEqual(len(self.at.exception), 0)
+        self.assertEqual(self.at.text_area(key="last_question").value, "")
+
+    def test_18_suggested_question_click_and_submit_no_widget_error(self):
+        """Regression test for Bug #1: clicking suggested question and submitting must not raise StreamlitWidgetAlreadyInstantiatedError."""
+        self.at.button(key="btn_sq_1").click().run()
+        self.assertEqual(self.at.text_area(key="last_question").value, "What are the key findings?")
+
+        submit_btn = next(b for b in self.at.button if "Generate answer" in b.label)
+        submit_btn.click().run()
+
+        self.assertEqual(len(self.at.exception), 0, f"Encountered unexpected exception: {self.at.exception}")
+        self.assertEqual(len(self.at.session_state.chat_history), 2)
+        self.assertEqual(self.at.session_state.chat_history[0]["content"], "What are the key findings?")
+        self.assertTrue(len(self.at.session_state.chat_history[1]["content"]) > 0)
+
 
 if __name__ == "__main__":
     unittest.main()
