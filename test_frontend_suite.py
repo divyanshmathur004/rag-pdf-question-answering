@@ -318,6 +318,12 @@ class TestStreamlitAppTest(unittest.TestCase):
         self.assertIn('display: none !important;', code)
         self.assertNotIn('[data-testid="stHeader"] button {', code, "Broad header button rule must be removed so deploy button is not forced visible")
 
+        # 3. Header title and badge branding
+        self.assertIn("Research Desk", code, "Header title must be Research Desk")
+        self.assertIn("Grounded RAG", code, "Header badge must contain Grounded RAG")
+        self.assertNotIn("Document Intelligence", code, "Document Intelligence must be replaced")
+        self.assertNotIn("✦ Discourse AI", code, "✦ Discourse AI badge must be replaced")
+
     def test_16_sidebar_elements_rendered_in_session(self):
         """Verify sidebar contains brand, knowledge base list, upload form, and status."""
         self.assertGreater(len(self.at.sidebar.markdown), 0, "Sidebar should render markdown elements")

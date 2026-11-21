@@ -1268,8 +1268,8 @@ def render_header() -> None:
         st.markdown(
             """
             <div class="main-header">
-              <div class="main-header-title">Document Intelligence</div>
-              <div class="main-header-badge">✦ Discourse AI</div>
+              <div class="main-header-title">Research Desk</div>
+              <div class="main-header-badge">✦ Grounded RAG</div>
             </div>
             """,
             unsafe_allow_html=True,
