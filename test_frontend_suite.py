@@ -41,13 +41,13 @@ class TestFrontendSpecAudit(unittest.TestCase):
             "--border-accent: #8A847E",
             "--border-dashed: #76726D",
             "--text-primary: #F4F1EC",
-            "--text-secondary: #B8B2AA",
-            "--text-muted: #969088",
+            "--text-secondary: #C4BEB6",
+            "--text-muted: #9E978E",
             "--text-accent: #E7E2DA",
             "--accent: #E7E2DA",
             "--accent-strong: #262422",
-            "--btn-primary-bg: #E7E2DA",
-            "--btn-primary-text: #262422",
+            "--btn-primary-bg: #F4F1EC",
+            "--btn-primary-text: #231F1B",
             "--success: #4ADE80",
             "--warning: #FBBF24",
             "--error: #F87171",
@@ -65,11 +65,11 @@ class TestFrontendSpecAudit(unittest.TestCase):
             "--border-accent: #8C7D68",
             "--border-dashed: #A89982",
             "--text-primary: #231F1B",
-            "--text-secondary: #574F46",
-            "--text-muted: #7A7064",
+            "--text-secondary: #4A423A",
+            "--text-muted: #6E6459",
             "--accent: #231F1B",
             "--btn-primary-bg: #231F1B",
-            "--btn-primary-text: #F3ECE0",
+            "--btn-primary-text: #F6F0E4",
             # Typography & Selectors
             "font-family: 'Playfair Display'",
             "font-family: 'Geist'",
@@ -270,10 +270,21 @@ class TestStreamlitAppTest(unittest.TestCase):
         theme_radio.set_value("Light (Beige)").run()
         self.assertEqual(self.at.session_state.theme_mode, "beige")
 
-        # Verify light theme CSS generation
+        # Verify light theme CSS generation & high contrast ink tokens
         beige_css = streamlit_app.get_theme_css("beige")
         self.assertIn("--bg-app: #E9DFCE", beige_css)
         self.assertIn("--text-primary: #231F1B", beige_css)
+        self.assertIn("--text-secondary: #4A423A", beige_css)
+        self.assertIn("--text-muted: #6E6459", beige_css)
+        self.assertIn("--btn-primary-bg: #231F1B", beige_css)
+        self.assertIn("--btn-primary-text: #F6F0E4", beige_css)
+
+        # Verify scoped selectors for chat message, expander, caption, slider
+        self.assertIn('[data-testid="stChatMessage"] [data-testid="stMarkdownContainer"]', beige_css)
+        self.assertIn('color: var(--text-primary) !important;', beige_css)
+        self.assertIn('[data-testid="stExpander"]', beige_css)
+        self.assertIn('[data-testid="stCaptionContainer"]', beige_css)
+        self.assertIn('div[data-testid="stSlider"]', beige_css)
 
         # Switch back to Dark Mode
         theme_radio.set_value("Dark").run()
@@ -281,6 +292,10 @@ class TestStreamlitAppTest(unittest.TestCase):
         dark_css = streamlit_app.get_theme_css("dark")
         self.assertIn("--bg-app: #363432", dark_css)
         self.assertIn("--text-primary: #F4F1EC", dark_css)
+        self.assertIn("--text-secondary: #C4BEB6", dark_css)
+        self.assertIn("--text-muted: #9E978E", dark_css)
+        self.assertIn("--btn-primary-bg: #F4F1EC", dark_css)
+        self.assertIn("--btn-primary-text: #231F1B", dark_css)
 
     def test_15_sidebar_and_header_controls_visibility(self):
         """Verify sidebar collapse button and fallback toggle are explicitly styled and accessible."""
@@ -330,6 +345,44 @@ class TestStreamlitAppTest(unittest.TestCase):
         self.assertEqual(len(self.at.session_state.chat_history), 2)
         self.assertEqual(self.at.session_state.chat_history[0]["content"], "What are the key findings?")
         self.assertTrue(len(self.at.session_state.chat_history[1]["content"]) > 0)
+
+
+    def test_19_theme_toggle_preserves_state_and_scopes_selectors(self):
+        """Verify switching themes in AppTest preserves chat_history, active_docs, and active settings."""
+        # Populate session state with active conversation and document list
+        self.at.session_state.chat_history.append({
+            "role": "user",
+            "content": "Theme preservation test question",
+        })
+        self.at.session_state.chat_history.append({
+            "role": "assistant",
+            "content": "Theme preservation answer content.",
+            "sources": ["test pdf 1.pdf"],
+            "num_contexts": 3,
+            "top_k": 5,
+        })
+        self.at.session_state.active_docs = [
+            {"name": "test_active.pdf", "meta": "150 KB · Indexed", "status": "indexed"}
+        ]
+        self.at.session_state.last_top_k = 7
+        self.at.run()
+
+        # Toggle to Beige
+        theme_radio = self.at.radio(key="theme_mode_radio")
+        theme_radio.set_value("Light (Beige)").run()
+
+        self.assertEqual(self.at.session_state.theme_mode, "beige")
+        self.assertEqual(len(self.at.session_state.chat_history), 2)
+        self.assertEqual(len(self.at.session_state.active_docs), 1)
+        self.assertEqual(self.at.session_state.chat_history[0]["content"], "Theme preservation test question")
+        self.assertEqual(self.at.session_state.active_docs[0]["name"], "test_active.pdf")
+        self.assertEqual(self.at.session_state.last_top_k, 7)
+
+        # Toggle back to Dark
+        theme_radio.set_value("Dark").run()
+        self.assertEqual(self.at.session_state.theme_mode, "dark")
+        self.assertEqual(len(self.at.session_state.chat_history), 2)
+        self.assertEqual(len(self.at.session_state.active_docs), 1)
 
 
 if __name__ == "__main__":

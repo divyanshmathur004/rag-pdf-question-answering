@@ -47,16 +47,16 @@ DARK_THEME_TOKENS = """
 
   /* Text Hierarchy */
   --text-primary: #F4F1EC;
-  --text-secondary: #B8B2AA;
-  --text-muted: #969088;
+  --text-secondary: #C4BEB6;
+  --text-muted: #9E978E;
   --text-accent: #E7E2DA;
 
   /* Accent & CTA Buttons */
   --accent: #E7E2DA;
   --accent-strong: #262422;
   --accent-soft: rgba(244, 241, 236, 0.10);
-  --btn-primary-bg: #E7E2DA;
-  --btn-primary-text: #262422;
+  --btn-primary-bg: #F4F1EC;
+  --btn-primary-text: #231F1B;
 
   /* Status Tokens */
   --success: #4ADE80;
@@ -95,8 +95,8 @@ BEIGE_THEME_TOKENS = """
 
   /* Text Hierarchy */
   --text-primary: #231F1B;
-  --text-secondary: #574F46;
-  --text-muted: #7A7064;
+  --text-secondary: #4A423A;
+  --text-muted: #6E6459;
   --text-accent: #231F1B;
 
   /* Accent & CTA Buttons */
@@ -104,7 +104,7 @@ BEIGE_THEME_TOKENS = """
   --accent-strong: #231F1B;
   --accent-soft: rgba(35, 31, 27, 0.08);
   --btn-primary-bg: #231F1B;
-  --btn-primary-text: #F3ECE0;
+  --btn-primary-text: #F6F0E4;
 
   /* Status Tokens */
   --success: #2F6F5E;
@@ -123,7 +123,7 @@ BEIGE_THEME_TOKENS = """
 """
 
 COMMON_STYLES = """
-/* Global Font Defaults */
+/* Global Font Defaults & Base Text Cascading */
 html, body, [class*="css"], .stApp {
   font-family: 'Geist', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   color: var(--text-primary);
@@ -133,6 +133,17 @@ html, body, [class*="css"], .stApp {
 .stApp {
   background-color: var(--bg-app);
   color: var(--text-primary);
+}
+
+/* Global Markdown text color inheritance */
+.stMarkdown,
+[data-testid="stMarkdownContainer"] {
+  color: inherit;
+}
+[data-testid="stMarkdownContainer"] p,
+[data-testid="stMarkdownContainer"] li,
+[data-testid="stMarkdownContainer"] span {
+  color: inherit;
 }
 
 /* Header & Controls - sidebar collapse button accessible, toolbar minimal */
@@ -320,7 +331,7 @@ button[aria-label="Collapse sidebar"]:hover {
   background: var(--bg-panel);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-pill);
-  color: var(--text-primary);
+  color: var(--text-primary) !important;
   font-family: 'IBM Plex Mono', monospace;
   font-size: 0.72rem;
   font-weight: 500;
@@ -330,23 +341,72 @@ button[aria-label="Collapse sidebar"]:hover {
 
 /* Chat Messages */
 [data-testid="stChatMessage"] {
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
+  background-color: var(--bg-panel) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: var(--radius-md) !important;
   margin-bottom: 0.85rem;
   padding: 1rem 1.25rem;
   box-shadow: var(--shadow-sm);
+  color: var(--text-primary) !important;
 }
-[data-testid="stChatMessage"]:has([data-testid="chatAvatarIcon-user"]) {
-  background-color: var(--bg-message-user);
-  border: 1px solid var(--border);
+[data-testid="stChatMessage"]:has([data-testid="chatAvatarIcon-user"]),
+[data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]),
+[data-testid="stChatMessage"]:has([data-testid*="AvatarUser"]),
+[data-testid="stChatMessage"]:has([aria-label*="user"]) {
+  background-color: var(--bg-message-user) !important;
+  border: 1px solid var(--border) !important;
 }
-[data-testid="stChatMessage"]:has([data-testid="chatAvatarIcon-assistant"]) {
-  background-color: var(--bg-message-assistant);
-  border: 1px solid var(--border);
+[data-testid="stChatMessage"]:has([data-testid="chatAvatarIcon-assistant"]),
+[data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarAssistant"]),
+[data-testid="stChatMessage"]:has([data-testid*="AvatarAssistant"]),
+[data-testid="stChatMessage"]:has([aria-label*="assistant"]) {
+  background-color: var(--bg-message-assistant) !important;
+  border: 1px solid var(--border) !important;
   box-shadow: var(--shadow-sm);
 }
+
+/* Explicit High-Contrast Scoping for Chat Message Text & Nested Elements */
+[data-testid="stChatMessage"] [data-testid="stChatMessageContent"],
+[data-testid="stChatMessage"] [data-testid="stMarkdownContainer"],
+[data-testid="stChatMessage"] p,
+[data-testid="stChatMessage"] li,
+[data-testid="stChatMessage"] ul,
+[data-testid="stChatMessage"] ol,
+[data-testid="stChatMessage"] strong,
+[data-testid="stChatMessage"] em,
+[data-testid="stChatMessage"] span,
+[data-testid="stChatMessage"] h1,
+[data-testid="stChatMessage"] h2,
+[data-testid="stChatMessage"] h3,
+[data-testid="stChatMessage"] h4,
+[data-testid="stChatMessage"] h5,
+[data-testid="stChatMessage"] h6,
+[data-testid="stChatMessage"] blockquote {
+  color: var(--text-primary) !important;
+}
+
+[data-testid="stChatMessage"] code {
+  background-color: var(--bg-sidebar) !important;
+  color: var(--text-primary) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 4px !important;
+  padding: 0.15rem 0.35rem !important;
+  font-family: 'IBM Plex Mono', monospace !important;
+  font-size: 0.85em !important;
+}
+[data-testid="stChatMessage"] pre {
+  background-color: var(--bg-sidebar) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: var(--radius-sm) !important;
+  padding: 0.75rem !important;
+}
+[data-testid="stChatMessage"] pre code {
+  border: none !important;
+  background: transparent !important;
+}
+
 .message-meta {
-  color: var(--text-muted);
+  color: var(--text-secondary) !important;
   font-family: 'IBM Plex Mono', monospace;
   font-size: 0.72rem;
   margin-top: 0.55rem;
@@ -362,7 +422,7 @@ button[aria-label="Collapse sidebar"]:hover {
   font-family: 'Geist', sans-serif;
   font-size: 0.92rem;
   font-weight: 600;
-  color: var(--text-secondary);
+  color: var(--text-primary);
 }
 .main-header-badge {
   font-family: 'IBM Plex Mono', monospace;
@@ -385,40 +445,49 @@ div[data-testid="stRadio"] {
 div[data-testid="stRadio"] > label {
   display: none !important;
 }
+div[data-testid="stRadio"] [data-testid="stRadioGroup"],
 div[data-testid="stRadio"] > div[role="radiogroup"] {
-  display: inline-flex;
-  gap: 0.35rem;
-  background: var(--bg-sidebar);
-  padding: 0.25rem 0.35rem;
-  border-radius: var(--radius-pill);
-  border: 1px solid var(--border-strong);
-  align-items: center;
+  display: inline-flex !important;
+  gap: 0.35rem !important;
+  background: var(--bg-sidebar) !important;
+  padding: 0.25rem 0.35rem !important;
+  border-radius: var(--radius-pill) !important;
+  border: 1px solid var(--border-strong) !important;
+  align-items: center !important;
 }
+div[data-testid="stRadio"] label[data-testid="stRadioOption"],
 div[data-testid="stRadio"] label[data-baseweb="radio"] {
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-pill) !important;
   padding: 0.3rem 0.75rem !important;
   font-family: 'Geist', sans-serif !important;
   font-size: 0.76rem !important;
   font-weight: 500 !important;
   color: var(--text-secondary) !important;
-  cursor: pointer;
+  cursor: pointer !important;
   margin: 0 !important;
-  transition: all 0.15s ease;
+  transition: all 0.15s ease !important;
   background: transparent !important;
+  border: 1px solid transparent !important;
 }
+div[data-testid="stRadio"] label[data-testid="stRadioOption"]:hover,
 div[data-testid="stRadio"] label[data-baseweb="radio"]:hover {
   color: var(--text-primary) !important;
 }
+div[data-testid="stRadio"] label[data-testid="stRadioOption"][data-selected="true"],
+div[data-testid="stRadio"] label[data-testid="stRadioOption"]:has([data-selected="true"]),
+div[data-testid="stRadio"] div[data-selected="true"] label[data-testid="stRadioOption"],
 div[data-testid="stRadio"] label[data-baseweb="radio"]:has(input:checked) {
   background: var(--bg-panel) !important;
   color: var(--text-primary) !important;
-  box-shadow: var(--shadow-sm);
+  box-shadow: var(--shadow-sm) !important;
   font-weight: 600 !important;
-  border: 1px solid var(--border);
+  border: 1px solid var(--border) !important;
 }
+div[data-testid="stRadio"] label[data-testid="stRadioOption"] > div:first-child,
 div[data-testid="stRadio"] label[data-baseweb="radio"] > div:first-child {
   display: none !important;
 }
+div[data-testid="stRadio"] label[data-testid="stRadioOption"] [data-testid="stMarkdownContainer"] p,
 div[data-testid="stRadio"] label[data-baseweb="radio"] div[data-testid="stMarkdownContainer"] p {
   font-size: 0.76rem !important;
   margin: 0 !important;
@@ -426,9 +495,12 @@ div[data-testid="stRadio"] label[data-baseweb="radio"] div[data-testid="stMarkdo
   color: var(--text-secondary) !important;
   font-weight: 500 !important;
 }
+div[data-testid="stRadio"] label[data-testid="stRadioOption"]:hover [data-testid="stMarkdownContainer"] p,
 div[data-testid="stRadio"] label[data-baseweb="radio"]:hover div[data-testid="stMarkdownContainer"] p {
   color: var(--text-primary) !important;
 }
+div[data-testid="stRadio"] label[data-testid="stRadioOption"][data-selected="true"] [data-testid="stMarkdownContainer"] p,
+div[data-testid="stRadio"] div[data-selected="true"] label[data-testid="stRadioOption"] [data-testid="stMarkdownContainer"] p,
 div[data-testid="stRadio"] label[data-baseweb="radio"]:has(input:checked) div[data-testid="stMarkdownContainer"] p {
   color: var(--text-primary) !important;
   font-weight: 600 !important;
@@ -525,6 +597,8 @@ div[data-testid="stTextArea"] textarea:focus {
   width: 100% !important;
 }
 [data-testid="stSidebar"] [data-testid="stFileUploader"] section,
+[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"],
+[data-testid="stSidebar"] section[data-testid="stFileUploaderDropzone"],
 [data-testid="stSidebar"] div[data-testid="stFileUploaderDropzone"] {
   background: var(--bg-upload) !important;
   border: 1px dashed var(--border-dashed) !important;
@@ -533,92 +607,173 @@ div[data-testid="stTextArea"] textarea:focus {
   min-height: unset !important;
   color: var(--text-primary) !important;
 }
-[data-testid="stSidebar"] div[data-testid="stFileUploaderDropzone"] > div {
+[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] > div {
   background: transparent !important;
   padding: 0 !important;
   gap: 0.35rem !important;
 }
-[data-testid="stSidebar"] div[data-testid="stFileUploaderDropzone"] button {
+[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] button {
   background: var(--bg-sidebar) !important;
   border: 1px solid var(--border-strong) !important;
   color: var(--text-primary) !important;
   font-family: 'Geist', sans-serif !important;
   font-size: 0.74rem !important;
+  font-weight: 500 !important;
   padding: 0.3rem 0.65rem !important;
   border-radius: var(--radius-pill) !important;
   white-space: nowrap !important;
 }
-[data-testid="stSidebar"] div[data-testid="stFileUploaderDropzone"] span {
+[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] button * {
+  color: var(--text-primary) !important;
+}
+[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] button:hover {
+  background: var(--bg-panel-hover) !important;
+  border-color: var(--border-accent) !important;
+}
+[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] span {
   color: var(--text-secondary) !important;
   font-family: 'Geist', sans-serif !important;
   font-size: 0.72rem !important;
   line-height: 1.3 !important;
 }
-[data-testid="stSidebar"] div[data-testid="stFileUploaderDropzone"] small {
+[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] small {
   font-family: 'IBM Plex Mono', monospace !important;
   font-size: 0.65rem !important;
   color: var(--text-muted) !important;
 }
+[data-testid="stSidebar"] [data-testid="stFileUploaderFileData"] {
+  background: var(--bg-panel) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: var(--radius-sm) !important;
+  color: var(--text-primary) !important;
+}
+[data-testid="stSidebar"] [data-testid="stFileUploaderFileName"] {
+  color: var(--text-primary) !important;
+  font-family: 'Geist', sans-serif !important;
+  font-size: 0.76rem !important;
+}
+[data-testid="stSidebar"] [data-testid="stFileUploaderFileSize"] {
+  color: var(--text-muted) !important;
+  font-family: 'IBM Plex Mono', monospace !important;
+  font-size: 0.68rem !important;
+}
+[data-testid="stSidebar"] [data-testid="stFileUploaderDeleteBtn"] button {
+  color: var(--text-muted) !important;
+}
+[data-testid="stSidebar"] [data-testid="stFileUploaderDeleteBtn"] button:hover {
+  color: var(--error) !important;
+}
 
-div[data-testid="stSlider"] label {
+/* Sliders */
+div[data-testid="stSlider"] {
+  padding-top: 0.25rem;
+}
+div[data-testid="stSlider"] label,
+div[data-testid="stSlider"] label p {
   color: var(--text-secondary) !important;
   font-family: 'Geist', sans-serif !important;
   font-size: 0.78rem !important;
   font-weight: 500 !important;
 }
+div[data-testid="stSlider"] [data-testid="stTickBarMin"],
+div[data-testid="stSlider"] [data-testid="stTickBarMax"],
+div[data-testid="stSlider"] [data-testid="stThumbValue"],
+div[data-testid="stSlider"] span {
+  color: var(--text-muted) !important;
+  font-family: 'IBM Plex Mono', monospace !important;
+  font-size: 0.72rem !important;
+}
+div[data-testid="stSlider"] div[data-baseweb="slider"] > div > div {
+  background-color: var(--border-strong) !important;
+}
+div[data-testid="stSlider"] div[data-baseweb="slider"] > div > div > div {
+  background-color: var(--accent) !important;
+}
+div[data-testid="stSlider"] div[role="slider"] {
+  background-color: var(--btn-primary-bg) !important;
+  border: 2px solid var(--border-strong) !important;
+  box-shadow: var(--shadow-sm) !important;
+}
 
 /* Buttons (CTA Primary & Secondary) */
-div[data-testid="stButton"] > button,
-div[data-testid="stFormSubmitButton"] > button {
-  border-radius: var(--radius-pill);
-  font-family: 'Geist', sans-serif;
-  font-weight: 600;
-  font-size: 0.86rem;
-  padding: 0.45rem 1.25rem;
-  transition: all 0.2s ease;
-  border: 1px solid var(--border);
-  background-color: var(--bg-panel);
-  color: var(--text-primary);
-}
-div[data-testid="stButton"] > button p,
-div[data-testid="stButton"] > button span,
-div[data-testid="stButton"] > button div {
+div[data-testid="stButton"] button {
+  border-radius: var(--radius-pill) !important;
+  font-family: 'Geist', sans-serif !important;
+  font-weight: 500 !important;
+  font-size: 0.84rem !important;
+  transition: all 0.2s ease !important;
+  border: 1px solid var(--border) !important;
+  background-color: var(--bg-panel) !important;
   color: var(--text-primary) !important;
 }
-div[data-testid="stFormSubmitButton"] > button[kind="primary"] {
-  background-color: var(--btn-primary-bg) !important;
+div[data-testid="stButton"] button:hover {
   border-color: var(--border-strong) !important;
-  color: var(--btn-primary-text) !important;
-  box-shadow: var(--shadow-sm);
+  color: var(--text-primary) !important;
+  background-color: var(--bg-panel-hover) !important;
+  transform: translateY(-1px) !important;
 }
-div[data-testid="stFormSubmitButton"] > button[kind="primary"] * {
-  color: var(--btn-primary-text) !important;
+div[data-testid="stButton"] button * {
+  color: var(--text-primary) !important;
 }
-div[data-testid="stFormSubmitButton"] > button[kind="primary"]:hover {
+
+/* Primary Form Submit Buttons */
+div[data-testid="stFormSubmitButton"] button,
+button[data-testid="stBaseButton-primaryFormSubmit"],
+button[data-testid="stBaseButton-primary"] {
+  background-color: var(--btn-primary-bg) !important;
+  border: 1px solid var(--border-strong) !important;
+  color: var(--btn-primary-text) !important;
+  box-shadow: var(--shadow-sm) !important;
+  border-radius: var(--radius-pill) !important;
+  font-family: 'Geist', sans-serif !important;
+  font-weight: 600 !important;
+  font-size: 0.86rem !important;
+  padding: 0.45rem 1.25rem !important;
+  transition: all 0.2s ease !important;
+}
+div[data-testid="stFormSubmitButton"] button *,
+button[data-testid="stBaseButton-primaryFormSubmit"] *,
+button[data-testid="stBaseButton-primary"] * {
+  color: var(--btn-primary-text) !important;
+  font-weight: 600 !important;
+}
+div[data-testid="stFormSubmitButton"] button:hover,
+button[data-testid="stBaseButton-primaryFormSubmit"]:hover,
+button[data-testid="stBaseButton-primary"]:hover {
   background-color: var(--accent) !important;
   color: var(--btn-primary-text) !important;
-  transform: translateY(-1px);
-  box-shadow: var(--shadow-md);
+  border-color: var(--border-accent) !important;
+  transform: translateY(-1px) !important;
+  box-shadow: var(--shadow-md) !important;
 }
-div[data-testid="stButton"] > button:hover {
-  border-color: var(--border-strong);
-  color: var(--text-primary);
-  background-color: var(--bg-panel-hover);
-  transform: translateY(-1px);
+div[data-testid="stFormSubmitButton"] button:hover *,
+button[data-testid="stBaseButton-primaryFormSubmit"]:hover *,
+button[data-testid="stBaseButton-primary"]:hover * {
+  color: var(--btn-primary-text) !important;
 }
 
 /* Suggested Question Buttons (Clean multi-line wrap without truncation) */
-div[data-testid="stButton"] > button {
+[data-testid="stColumn"] div[data-testid="stButton"] button {
   height: auto !important;
   min-height: 48px !important;
   white-space: normal !important;
   padding: 0.5rem 0.75rem !important;
+  background: var(--bg-panel) !important;
+  border: 1px solid var(--border) !important;
+  color: var(--text-primary) !important;
+  border-radius: var(--radius-md) !important;
+  box-shadow: var(--shadow-sm) !important;
+  width: 100% !important;
 }
-
-div[data-testid="stButton"] > button div,
-div[data-testid="stButton"] > button div[data-testid="stMarkdownContainer"],
-div[data-testid="stButton"] > button p,
-div[data-testid="stButton"] > button span {
+[data-testid="stColumn"] div[data-testid="stButton"] button:hover {
+  border-color: var(--border-strong) !important;
+  color: var(--text-primary) !important;
+  background: var(--bg-panel-hover) !important;
+  transform: translateY(-1px) !important;
+  box-shadow: var(--shadow-md) !important;
+}
+[data-testid="stColumn"] div[data-testid="stButton"] button * {
+  color: var(--text-primary) !important;
   white-space: normal !important;
   word-break: normal !important;
   word-wrap: break-word !important;
@@ -628,40 +783,87 @@ div[data-testid="stButton"] > button span {
   text-align: center !important;
   font-family: 'Geist', sans-serif !important;
   font-size: 0.82rem !important;
-  color: inherit !important;
 }
 
-[data-testid="stColumn"] div[data-testid="stButton"] > button {
+/* Expanders */
+[data-testid="stExpander"] {
   background: var(--bg-panel) !important;
   border: 1px solid var(--border) !important;
-  color: var(--text-secondary) !important;
-  border-radius: var(--radius-md) !important;
-  box-shadow: var(--shadow-sm) !important;
-  width: 100% !important;
+  border-radius: var(--radius-sm) !important;
+  margin-top: 0.65rem !important;
+  color: var(--text-primary) !important;
+  box-shadow: var(--shadow-sm);
 }
-[data-testid="stColumn"] div[data-testid="stButton"] > button:hover {
-  border-color: var(--border-strong) !important;
+[data-testid="stExpander"] summary {
+  color: var(--text-primary) !important;
+  font-family: 'Geist', sans-serif !important;
+  font-weight: 500 !important;
+  font-size: 0.82rem !important;
+}
+[data-testid="stExpander"] summary:hover {
   color: var(--text-primary) !important;
   background: var(--bg-panel-hover) !important;
-  transform: translateY(-1px);
-  box-shadow: var(--shadow-md) !important;
+}
+[data-testid="stExpander"] summary p,
+[data-testid="stExpander"] summary span {
+  color: var(--text-primary) !important;
+  font-weight: 500 !important;
+}
+[data-testid="stExpander"] summary svg {
+  color: var(--text-muted) !important;
+  fill: var(--text-muted) !important;
+}
+[data-testid="stExpanderDetails"] {
+  color: var(--text-secondary) !important;
+  background: var(--bg-panel) !important;
+  border-top: 1px solid var(--border) !important;
+  padding: 0.65rem 0.85rem !important;
+}
+[data-testid="stExpanderDetails"] p,
+[data-testid="stExpanderDetails"] li,
+[data-testid="stExpanderDetails"] span {
+  color: var(--text-secondary) !important;
+  font-size: 0.78rem !important;
+  line-height: 1.4 !important;
+}
+[data-testid="stCaptionContainer"],
+[data-testid="stCaptionContainer"] p {
+  color: var(--text-secondary) !important;
+  font-size: 0.76rem !important;
+  line-height: 1.4 !important;
 }
 
-/* Expanders, Alerts, Status */
-[data-testid="stExpander"] {
-  background: var(--bg-panel);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  margin-top: 0.65rem;
+/* Code block styling (e.g. Latest event ID) */
+[data-testid="stCodeBlock"],
+[data-testid="stCode"] {
+  background-color: var(--bg-sidebar) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: var(--radius-sm) !important;
 }
+[data-testid="stCodeBlock"] code,
+[data-testid="stCode"] code {
+  color: var(--text-primary) !important;
+  font-family: 'IBM Plex Mono', monospace !important;
+}
+
+/* Alerts, Status */
 [data-testid="stAlert"] {
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-md) !important;
+  background-color: var(--bg-panel) !important;
+  border: 1px solid var(--border) !important;
+}
+[data-testid="stAlert"] p,
+[data-testid="stAlert"] div {
+  color: var(--text-primary) !important;
 }
 [data-testid="stStatusWidget"] {
-  background-color: var(--bg-panel);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
+  background-color: var(--bg-panel) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: var(--radius-md) !important;
   box-shadow: var(--shadow-sm);
+}
+[data-testid="stStatusWidget"] * {
+  color: var(--text-primary) !important;
 }
 """
 
