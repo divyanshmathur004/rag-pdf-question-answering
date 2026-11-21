@@ -337,7 +337,9 @@ class TestStreamlitAppTest(unittest.TestCase):
         """Regression test for Bug #1: submitting custom question must not raise StreamlitWidgetAlreadyInstantiatedError."""
         self.at.text_area(key="last_question").input("what is natural language processing, how is it used in AI")
         submit_btn = next(b for b in self.at.button if "Generate answer" in b.label)
-        submit_btn.click().run()
+        with patch("streamlit_app.send_rag_query_event", return_value="mock-evt-123"), \
+             patch("streamlit_app.poll_for_result", return_value=("completed", {"answer": "Mocked NLP answer."})):
+            submit_btn.click().run()
 
         # Check zero exceptions occurred during query submission
         self.assertEqual(len(self.at.exception), 0, f"Encountered unexpected exception: {self.at.exception}")
@@ -356,7 +358,9 @@ class TestStreamlitAppTest(unittest.TestCase):
         self.assertEqual(self.at.text_area(key="last_question").value, "What are the key findings?")
 
         submit_btn = next(b for b in self.at.button if "Generate answer" in b.label)
-        submit_btn.click().run()
+        with patch("streamlit_app.send_rag_query_event", return_value="mock-evt-123"), \
+             patch("streamlit_app.poll_for_result", return_value=("completed", {"answer": "Mocked suggested answer."})):
+            submit_btn.click().run()
 
         self.assertEqual(len(self.at.exception), 0, f"Encountered unexpected exception: {self.at.exception}")
         self.assertEqual(len(self.at.session_state.chat_history), 2)
