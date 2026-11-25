@@ -68,6 +68,23 @@ DARK_THEME_TOKENS = """
   --warning: #FBBF24;
   --error: #F87171;
 
+  /* Alert Tokens - Dark Mode */
+  --alert-error-bg: #3B2323;
+  --alert-error-border: #F87171;
+  --alert-error-text: #FEE2E2;
+
+  --alert-warning-bg: #3A2E1B;
+  --alert-warning-border: #FBBF24;
+  --alert-warning-text: #FEF3C7;
+
+  --alert-success-bg: #1D3328;
+  --alert-success-border: #4ADE80;
+  --alert-success-text: #DCFCE7;
+
+  --alert-info-bg: #444240;
+  --alert-info-border: #8A847E;
+  --alert-info-text: #F4F1EC;
+
   /* Radii */
   --radius-sm: 10px;
   --radius-md: 14px;
@@ -120,6 +137,23 @@ BEIGE_THEME_TOKENS = """
   --success: #2F6F5E;
   --warning: #B45309;
   --error: #B91C1C;
+
+  /* Alert Tokens - Light (Beige) Mode */
+  --alert-error-bg: #FDECEC;
+  --alert-error-border: #DC2626;
+  --alert-error-text: #7F1D1D;
+
+  --alert-warning-bg: #FEF3C7;
+  --alert-warning-border: #D97706;
+  --alert-warning-text: #78350F;
+
+  --alert-success-bg: #ECFDF5;
+  --alert-success-border: #059669;
+  --alert-success-text: #064E3B;
+
+  --alert-info-bg: #F3ECE0;
+  --alert-info-border: #8C7D68;
+  --alert-info-text: #231F1B;
 
   /* Radii */
   --radius-sm: 10px;
@@ -942,15 +976,219 @@ button[data-testid="stBaseButton-primary"]:hover * {
   font-family: 'IBM Plex Mono', monospace !important;
 }
 
-/* Alerts, Status */
+/* Alerts, Notifications & Status */
 [data-testid="stAlert"] {
   border-radius: var(--radius-md) !important;
-  background-color: var(--bg-panel) !important;
-  border: 1px solid var(--border) !important;
+  background-color: var(--alert-info-bg) !important;
+  background: var(--alert-info-bg) !important;
+  border: 1px solid var(--alert-info-border) !important;
+  box-shadow: var(--shadow-sm) !important;
+  overflow: hidden !important;
+}
+[data-testid="stAlertContainer"],
+[data-baseweb="notification"] {
+  border-radius: var(--radius-md) !important;
+  padding: 0.85rem 1.15rem !important;
+}
+[data-testid="stAlert"] [data-testid="stAlertContainer"],
+[data-testid="stAlert"] [data-baseweb="notification"] {
+  background-color: transparent !important;
+  background: transparent !important;
+  border: none !important;
 }
 [data-testid="stAlert"] p,
-[data-testid="stAlert"] div {
-  color: var(--text-primary) !important;
+[data-testid="stAlert"] div,
+[data-testid="stAlert"] span,
+[data-testid="stAlert"] code {
+  color: var(--alert-info-text) !important;
+}
+
+/* 1. Error / Failed Alerts (High Specificity) */
+[data-testid="stAlert"]:has([data-testid*="Error"]),
+[data-testid="stAlert"]:has([data-testid*="error"]),
+[data-testid="stAlertContainer"]:has([data-testid*="Error"]),
+[data-testid="stAlertContainer"]:has([data-testid*="error"]),
+[data-testid="stAlertContentError"],
+[data-baseweb="notification"][kind="negative"],
+[data-testid="stAlert"]:has(svg[data-testid="stNotificationError"]),
+div:has(> [data-testid="stAlertContentError"]) {
+  background-color: var(--alert-error-bg) !important;
+  background: var(--alert-error-bg) !important;
+  border: 1px solid var(--alert-error-border) !important;
+  color: var(--alert-error-text) !important;
+}
+[data-testid="stAlert"]:has([data-testid*="Error"]) [data-testid="stAlertContainer"],
+[data-testid="stAlert"]:has([data-testid*="Error"]) [data-baseweb="notification"] {
+  background-color: var(--alert-error-bg) !important;
+  background: var(--alert-error-bg) !important;
+  border: 1px solid var(--alert-error-border) !important;
+  color: var(--alert-error-text) !important;
+}
+[data-testid="stAlert"]:has([data-testid*="Error"]) p,
+[data-testid="stAlert"]:has([data-testid*="Error"]) div,
+[data-testid="stAlert"]:has([data-testid*="Error"]) span,
+[data-testid="stAlert"]:has([data-testid*="Error"]) code,
+[data-testid="stAlert"]:has([data-testid*="Error"]) svg,
+[data-testid="stAlertContentError"] p,
+[data-testid="stAlertContentError"] div,
+[data-testid="stAlertContentError"] span,
+[data-testid="stAlertContentError"] code,
+[data-testid="stAlertContentError"] svg,
+[data-baseweb="notification"][kind="negative"] p,
+[data-baseweb="notification"][kind="negative"] div,
+[data-baseweb="notification"][kind="negative"] span,
+[data-baseweb="notification"][kind="negative"] code,
+[data-baseweb="notification"][kind="negative"] svg {
+  color: var(--alert-error-text) !important;
+  fill: var(--alert-error-text) !important;
+}
+[data-testid="stAlert"]:has([data-testid*="Error"]) code,
+[data-testid="stAlertContentError"] code,
+[data-baseweb="notification"][kind="negative"] code {
+  background: rgba(0, 0, 0, 0.06) !important;
+  color: var(--alert-error-text) !important;
+  font-family: 'IBM Plex Mono', monospace !important;
+}
+
+/* 2. Warning / Pending Alerts (High Specificity) */
+[data-testid="stAlert"]:has([data-testid*="Warning"]),
+[data-testid="stAlert"]:has([data-testid*="warning"]),
+[data-testid="stAlertContainer"]:has([data-testid*="Warning"]),
+[data-testid="stAlertContainer"]:has([data-testid*="warning"]),
+[data-testid="stAlertContentWarning"],
+[data-baseweb="notification"][kind="warning"],
+[data-testid="stAlert"]:has(svg[data-testid="stNotificationWarning"]),
+div:has(> [data-testid="stAlertContentWarning"]) {
+  background-color: var(--alert-warning-bg) !important;
+  background: var(--alert-warning-bg) !important;
+  border: 1px solid var(--alert-warning-border) !important;
+  color: var(--alert-warning-text) !important;
+}
+[data-testid="stAlert"]:has([data-testid*="Warning"]) [data-testid="stAlertContainer"],
+[data-testid="stAlert"]:has([data-testid*="Warning"]) [data-baseweb="notification"] {
+  background-color: var(--alert-warning-bg) !important;
+  background: var(--alert-warning-bg) !important;
+  border: 1px solid var(--alert-warning-border) !important;
+  color: var(--alert-warning-text) !important;
+}
+[data-testid="stAlert"]:has([data-testid*="Warning"]) p,
+[data-testid="stAlert"]:has([data-testid*="Warning"]) div,
+[data-testid="stAlert"]:has([data-testid*="Warning"]) span,
+[data-testid="stAlert"]:has([data-testid*="Warning"]) code,
+[data-testid="stAlert"]:has([data-testid*="Warning"]) svg,
+[data-testid="stAlertContentWarning"] p,
+[data-testid="stAlertContentWarning"] div,
+[data-testid="stAlertContentWarning"] span,
+[data-testid="stAlertContentWarning"] code,
+[data-testid="stAlertContentWarning"] svg,
+[data-baseweb="notification"][kind="warning"] p,
+[data-baseweb="notification"][kind="warning"] div,
+[data-baseweb="notification"][kind="warning"] span,
+[data-baseweb="notification"][kind="warning"] code,
+[data-baseweb="notification"][kind="warning"] svg {
+  color: var(--alert-warning-text) !important;
+  fill: var(--alert-warning-text) !important;
+}
+[data-testid="stAlert"]:has([data-testid*="Warning"]) code,
+[data-testid="stAlertContentWarning"] code,
+[data-baseweb="notification"][kind="warning"] code {
+  background: rgba(0, 0, 0, 0.06) !important;
+  color: var(--alert-warning-text) !important;
+  font-family: 'IBM Plex Mono', monospace !important;
+}
+
+/* 3. Success Alerts (High Specificity) */
+[data-testid="stAlert"]:has([data-testid*="Success"]),
+[data-testid="stAlert"]:has([data-testid*="success"]),
+[data-testid="stAlertContainer"]:has([data-testid*="Success"]),
+[data-testid="stAlertContainer"]:has([data-testid*="success"]),
+[data-testid="stAlertContentSuccess"],
+[data-baseweb="notification"][kind="positive"],
+[data-testid="stAlert"]:has(svg[data-testid="stNotificationSuccess"]),
+div:has(> [data-testid="stAlertContentSuccess"]) {
+  background-color: var(--alert-success-bg) !important;
+  background: var(--alert-success-bg) !important;
+  border: 1px solid var(--alert-success-border) !important;
+  color: var(--alert-success-text) !important;
+}
+[data-testid="stAlert"]:has([data-testid*="Success"]) [data-testid="stAlertContainer"],
+[data-testid="stAlert"]:has([data-testid*="Success"]) [data-baseweb="notification"] {
+  background-color: var(--alert-success-bg) !important;
+  background: var(--alert-success-bg) !important;
+  border: 1px solid var(--alert-success-border) !important;
+  color: var(--alert-success-text) !important;
+}
+[data-testid="stAlert"]:has([data-testid*="Success"]) p,
+[data-testid="stAlert"]:has([data-testid*="Success"]) div,
+[data-testid="stAlert"]:has([data-testid*="Success"]) span,
+[data-testid="stAlert"]:has([data-testid*="Success"]) code,
+[data-testid="stAlert"]:has([data-testid*="Success"]) svg,
+[data-testid="stAlertContentSuccess"] p,
+[data-testid="stAlertContentSuccess"] div,
+[data-testid="stAlertContentSuccess"] span,
+[data-testid="stAlertContentSuccess"] code,
+[data-testid="stAlertContentSuccess"] svg,
+[data-baseweb="notification"][kind="positive"] p,
+[data-baseweb="notification"][kind="positive"] div,
+[data-baseweb="notification"][kind="positive"] span,
+[data-baseweb="notification"][kind="positive"] code,
+[data-baseweb="notification"][kind="positive"] svg {
+  color: var(--alert-success-text) !important;
+  fill: var(--alert-success-text) !important;
+}
+[data-testid="stAlert"]:has([data-testid*="Success"]) code,
+[data-testid="stAlertContentSuccess"] code,
+[data-baseweb="notification"][kind="positive"] code {
+  background: rgba(0, 0, 0, 0.06) !important;
+  color: var(--alert-success-text) !important;
+  font-family: 'IBM Plex Mono', monospace !important;
+}
+
+/* 4. Info Alerts (High Specificity) */
+[data-testid="stAlert"]:has([data-testid*="Info"]),
+[data-testid="stAlert"]:has([data-testid*="info"]),
+[data-testid="stAlertContainer"]:has([data-testid*="Info"]),
+[data-testid="stAlertContainer"]:has([data-testid*="info"]),
+[data-testid="stAlertContentInfo"],
+[data-baseweb="notification"][kind="info"],
+[data-testid="stAlert"]:has(svg[data-testid="stNotificationInfo"]),
+div:has(> [data-testid="stAlertContentInfo"]) {
+  background-color: var(--alert-info-bg) !important;
+  background: var(--alert-info-bg) !important;
+  border: 1px solid var(--alert-info-border) !important;
+  color: var(--alert-info-text) !important;
+}
+[data-testid="stAlert"]:has([data-testid*="Info"]) [data-testid="stAlertContainer"],
+[data-testid="stAlert"]:has([data-testid*="Info"]) [data-baseweb="notification"] {
+  background-color: var(--alert-info-bg) !important;
+  background: var(--alert-info-bg) !important;
+  border: 1px solid var(--alert-info-border) !important;
+  color: var(--alert-info-text) !important;
+}
+[data-testid="stAlert"]:has([data-testid*="Info"]) p,
+[data-testid="stAlert"]:has([data-testid*="Info"]) div,
+[data-testid="stAlert"]:has([data-testid*="Info"]) span,
+[data-testid="stAlert"]:has([data-testid*="Info"]) code,
+[data-testid="stAlert"]:has([data-testid*="Info"]) svg,
+[data-testid="stAlertContentInfo"] p,
+[data-testid="stAlertContentInfo"] div,
+[data-testid="stAlertContentInfo"] span,
+[data-testid="stAlertContentInfo"] code,
+[data-testid="stAlertContentInfo"] svg,
+[data-baseweb="notification"][kind="info"] p,
+[data-baseweb="notification"][kind="info"] div,
+[data-baseweb="notification"][kind="info"] span,
+[data-baseweb="notification"][kind="info"] code,
+[data-baseweb="notification"][kind="info"] svg {
+  color: var(--alert-info-text) !important;
+  fill: var(--alert-info-text) !important;
+}
+[data-testid="stAlert"]:has([data-testid*="Info"]) code,
+[data-testid="stAlertContentInfo"] code,
+[data-baseweb="notification"][kind="info"] code {
+  background: rgba(0, 0, 0, 0.06) !important;
+  color: var(--alert-info-text) !important;
+  font-family: 'IBM Plex Mono', monospace !important;
 }
 [data-testid="stStatusWidget"] {
   background-color: var(--bg-panel) !important;
@@ -1436,6 +1674,10 @@ def render_composer() -> None:
             st.rerun()
         elif outcome == "failed":
             st.session_state.run_error = str(payload)
+            st.session_state.clear_question_on_next_run = True
+            st.rerun()
+        elif outcome == "error" or st.session_state.run_error:
+            st.session_state.clear_question_on_next_run = True
             st.rerun()
 
 
@@ -1485,6 +1727,10 @@ def handle_pending_status_ui() -> None:
             elif outcome == "failed":
                 st.session_state.pending_status = None
                 st.session_state.run_error = str(payload)
+                st.session_state.clear_question_on_next_run = True
+                st.rerun()
+            elif outcome == "error" or st.session_state.run_error:
+                st.session_state.clear_question_on_next_run = True
                 st.rerun()
 
 
