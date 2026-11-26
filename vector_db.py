@@ -2,12 +2,21 @@
 import os
 from dotenv import load_dotenv
 from qdrant_client import QdrantClient
-from qdrant_client.models import VectorParams, Distance, PointStruct
+from qdrant_client.models import (
+    VectorParams,
+    Distance,
+    PointStruct,
+    Filter,
+    FieldCondition,
+    MatchValue,
+    PayloadSchemaType
+)
 
 load_dotenv()
 
 
 class QdrantStorage:
+
     def __init__(self, url=None, collection="docs", dim=3072):
 
         url = url or os.getenv(
@@ -32,6 +41,13 @@ class QdrantStorage:
                 )
             )
 
+            self.client.create_payload_index(
+                collection_name=self.collection,
+                field_name="session_id",
+                field_schema=PayloadSchemaType.KEYWORD,
+                wait=True
+            )
+
     def upsert(self, ids, vectors, payloads):
         points = [
             PointStruct(
@@ -47,10 +63,24 @@ class QdrantStorage:
             points=points
         )
 
-    def search(self, query_vector, top_k: int = 5):
+    def search(self, query_vector, top_k: int = 5, *, session_id: str):
+
+        if not session_id:
+            raise ValueError("Session ID is required")
+
+        query_filter = Filter(
+            must=[
+                FieldCondition(
+                    key="session_id",
+                    match=MatchValue(value=session_id)
+                )
+            ]
+        )
+
         results = self.client.query_points(
             collection_name=self.collection,
             query=query_vector,
+            query_filter=query_filter,
             with_payload=True,
             limit=top_k
         ).points
@@ -71,3 +101,4 @@ class QdrantStorage:
             "contexts": contexts,
             "sources": list(sources)
         }
+

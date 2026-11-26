@@ -1,4 +1,8 @@
 import asyncio
+import hmac
+import json
+import tempfile
+import uuid
 import html
 import os
 from pathlib import Path
@@ -1224,54 +1228,90 @@ THEME_CSS = get_theme_css("dark")
 # -----------------------------------------------------------------------------
 # 3. Helper Functions (Section 8 Required Helpers - Kept 100% Intact)
 # -----------------------------------------------------------------------------
+IS_PRODUCTION = os.getenv("INNGEST_PRODUCTION", "false").lower() == "true"
+MAX_PDF_BYTES = 10 * 1024 * 1024
+MAX_EVENT_BYTES = 200 * 1024
+MAX_CHUNKS = 40
+
+
+def require_access() -> None:
+    if not IS_PRODUCTION:
+        return
+    password = os.getenv("RAG_DEMO_PASSWORD", "")
+    if not password:
+        st.error("Demo access is not configured.")
+        st.stop()
+    if st.session_state.get("access_granted"):
+        return
+    with st.form("demo_access"):
+        entered = st.text_input("Demo password", type="password")
+        submitted = st.form_submit_button("Open workspace")
+    if submitted and hmac.compare_digest(entered.encode(), password.encode()):
+        st.session_state.access_granted = True
+        st.rerun()
+    if submitted:
+        st.error("Incorrect password.")
+    st.stop()
+
+
 @st.cache_resource
 def get_inngest_client() -> inngest.Inngest:
-    return inngest.Inngest(app_id="rag_app", is_production=False)
+    return inngest.Inngest(app_id="rag_app", is_production=IS_PRODUCTION)
 
 
-def save_uploaded_pdf(uploaded_file: Any) -> Path:
-    uploads_dir = Path("uploads")
-    uploads_dir.mkdir(parents=True, exist_ok=True)
-    safe_name = Path(uploaded_file.name).name
-    file_path = uploads_dir / safe_name
-    file_path.write_bytes(uploaded_file.getbuffer())
-    return file_path
+def prepare_pdf(uploaded_file: Any) -> dict:
+    from llama_index.readers.file import PDFReader
+    from llama_index.core.node_parser import SentenceSplitter
+
+    if uploaded_file.size > MAX_PDF_BYTES:
+        raise ValueError("Please choose a PDF smaller than 10 MB.")
+    name = Path(uploaded_file.name).name
+    with tempfile.TemporaryDirectory() as folder:
+        path = Path(folder) / "document.pdf"
+        path.write_bytes(uploaded_file.getbuffer())
+        docs = PDFReader().load_data(file=path)
+    splitter = SentenceSplitter(chunk_size=1000, chunk_overlap=200)
+    chunks = []
+    for doc in docs:
+        if getattr(doc, "text", None):
+            chunks.extend(splitter.split_text(doc.text))
+            if len(chunks) > MAX_CHUNKS:
+                raise ValueError("PDF exceeds the 40-passage demo limit. Try a shorter PDF.")
+    if not chunks:
+        raise ValueError("No readable text found. Scanned PDFs are not supported.")
+    data = {"source_id": name, "session_id": st.session_state.workspace_id, "chunks": chunks}
+    if len(json.dumps({"name": "rag/ingest_pdf", "data": data}, ensure_ascii=True).encode()) > MAX_EVENT_BYTES:
+        raise ValueError("Extracted text exceeds the demo event size limit. Try a shorter PDF.")
+    return data
 
 
-async def send_rag_ingest_event(pdf_path: Path) -> None:
-    await get_inngest_client().send(
-        inngest.Event(
-            name="rag/ingest_pdf",
-            data={
-                "pdf_path": str(pdf_path.resolve()),
-                "source_id": pdf_path.name,
-            },
-        )
-    )
+async def send_rag_ingest_event(data: dict) -> str:
+    result = await get_inngest_client().send(inngest.Event(name="rag/ingest_pdf", data=data))
+    return result[0]
 
 
 async def send_rag_query_event(question: str, top_k: int) -> str:
     result = await get_inngest_client().send(
-        inngest.Event(
-            name="rag/query_pdf_ai",
-            data={
-                "question": question,
-                "top_k": top_k,
-            },
-        )
+        inngest.Event(name="rag/query_pdf_ai", data={
+            "question": question, "top_k": top_k,
+            "session_id": st.session_state.workspace_id,
+        })
     )
     return result[0]
 
 
 def inngest_api_base() -> str:
-    return os.getenv("INNGEST_API_BASE", "http://127.0.0.1:8288/v1")
+    default = "https://api.inngest.com/v1" if IS_PRODUCTION else "http://127.0.0.1:8288/v1"
+    return os.getenv("INNGEST_API_BASE", default).rstrip("/")
 
 
 def fetch_runs(event_id: str) -> list[dict[str, Any]]:
+    headers = {}
+    if IS_PRODUCTION:
+        headers["Authorization"] = "Bearer " + os.environ["INNGEST_API_KEY"]
     response = requests.get(
         f"{inngest_api_base()}/events/{event_id}/runs",
-        params={"includeOutput": "true"},
-        timeout=15,
+        params={"includeOutput": "true"}, headers=headers, timeout=15,
     )
     response.raise_for_status()
     return response.json().get("data", [])
@@ -1290,50 +1330,32 @@ def poll_for_result(
         if runs:
             run = runs[0]
             latest_status = run.get("status") or "Unknown"
-            if latest_status == "Completed" and run.get("output") is not None:
+            if str(latest_status).lower() == "completed" and run.get("output") is not None:
                 return "completed", run["output"]
-            if latest_status in ("Failed", "Cancelled"):
-                return "failed", f"Inngest run {latest_status}: {run}"
+            if str(latest_status).lower() in ("failed", "cancelled", "canceled"):
+                return "failed", f"Inngest run {latest_status}. Check the workflow dashboard."
         time.sleep(poll_interval_s)
 
     return "pending", latest_status
 
 
-def discover_existing_uploads() -> list[dict[str, Any]]:
-    uploads_dir = Path("uploads")
-    if not uploads_dir.exists():
-        return []
-
-    documents = []
-    for pdf in sorted(
-        uploads_dir.glob("*.pdf"),
-        key=lambda item: item.stat().st_mtime,
-        reverse=True,
-    ):
-        size_kb = max(1, round(pdf.stat().st_size / 1024))
-        documents.append({
-            "name": pdf.name,
-            "meta": f"{size_kb} KB · Indexed",
-            "status": "indexed",
-        })
-    return documents
-
-
-def update_document_list(paths: list[Path]) -> None:
-    new_documents = [
-        {
-            "name": path.name,
-            "meta": f"{max(1, round(path.stat().st_size / 1024))} KB · Indexed",
-            "status": "indexed",
-        }
-        for path in paths
-    ]
-    existing = {
-        document["name"]: document
-        for document in st.session_state.active_docs
-        if document["name"] not in {path.name for path in paths}
-    }
-    st.session_state.active_docs = new_documents + list(existing.values())
+def refresh_documents() -> None:
+    for doc in st.session_state.active_docs:
+        if doc["status"] != "pending":
+            continue
+        try:
+            runs = fetch_runs(doc["event_id"])
+            if not runs:
+                continue
+            status = str(runs[0].get("status", "")).lower()
+            if status == "completed" and runs[0].get("output") is not None:
+                doc["status"] = "indexed"
+                doc["meta"] = f'{doc["size_kb"]} KB · Indexed'
+            elif status in ("failed", "cancelled", "canceled"):
+                doc["status"] = "failed"
+                doc["meta"] = "Indexing failed"
+        except requests.RequestException:
+            continue
 
 
 # -----------------------------------------------------------------------------
@@ -1341,7 +1363,9 @@ def update_document_list(paths: list[Path]) -> None:
 # -----------------------------------------------------------------------------
 def init_session_state() -> None:
     defaults: dict[str, Any] = {
-        "active_docs": discover_existing_uploads(),
+        "active_docs": [],
+        "workspace_id": uuid.uuid4().hex,
+        "query_count": 0,
         "chat_history": [],
         "last_question": "",
         "last_top_k": 5,
@@ -1378,6 +1402,7 @@ def render_sidebar() -> None:
 
         # 5.2 Knowledge Base Section
         st.markdown('<div class="side-heading">KNOWLEDGE BASE</div>', unsafe_allow_html=True)
+        refresh_documents()
         documents = st.session_state.active_docs
         if documents:
             for doc in documents:
@@ -1426,32 +1451,56 @@ def render_sidebar() -> None:
 
         if upload_submitted:
             if not uploaded_files:
-                st.warning("Choose at least one PDF before indexing.")
+
+                st.markdown(
+                    """
+                    <div style="
+                        background: var(--bg-panel);
+                        border: 1px solid var(--border);
+                        border-radius: var(--radius-sm);
+                        padding: 12px 14px;
+                        color: var(--text-secondary);
+                        font-size: 0.78rem;
+                        box-shadow: var(--shadow-sm);
+                    ">
+                        <div style="
+                            color: var(--text-primary);
+                            font-weight: 600;
+                            margin-bottom: 4px;
+                        ">No document selected</div>
+                        Choose a PDF to begin indexing.
+                    </div>
+                    """,
+                    unsafe_allow_html=True
+                )
+
+            elif len(uploaded_files) + len(st.session_state.active_docs) > 4:
+                st.warning("Demo limit: four submitted PDFs per session.")
             else:
-                current_sigs = tuple((f.name, f.size) for f in uploaded_files)
-                if current_sigs == st.session_state.last_ingested_sig:
-                    st.session_state.last_ingest_msg = "Those documents were already submitted."
-                else:
-                    paths: list[Path] = []
-                    with st.status("Indexing documents...", expanded=True) as status_box:
-                        st.write("Saving source PDFs...")
-                        for uploaded_file in uploaded_files:
-                            path = save_uploaded_pdf(uploaded_file)
-                            st.write(f"Triggering ingestion for `{path.name}`...")
-                            asyncio.run(send_rag_ingest_event(path))
-                            paths.append(path)
+                for uploaded_file in uploaded_files:
+                    if any(d["name"] == Path(uploaded_file.name).name for d in st.session_state.active_docs):
+                        st.warning("A document with this name was already submitted in this workspace.")
+                        continue
+                    try:
+                        with st.spinner("Preparing document..."):
+                            data = prepare_pdf(uploaded_file)
+                            event_id = asyncio.run(send_rag_ingest_event(data))
+                        st.session_state.active_docs.append({
+                            "name": data["source_id"], "event_id": event_id,
+                            "size_kb": max(1, round(uploaded_file.size / 1024)),
+                            "meta": "Indexing pending", "status": "pending",
+                        })
+                    except ValueError as exc:
+                        st.warning(str(exc))
+                    except Exception:
+                        st.error("Document submission failed. Check the workflow configuration.")
+                if st.session_state.active_docs:
+                    st.rerun()
 
-                        if paths:
-                            update_document_list(paths)
-                            st.session_state.last_ingested_sig = current_sigs
-                            st.session_state.last_ingest_msg = (
-                                f"Triggered ingestion for {len(paths)} document"
-                                f"{'s' if len(paths) != 1 else ''}."
-                            )
-                            status_box.update(label="Ingestion started", state="complete", expanded=False)
-
-        if st.session_state.last_ingest_msg:
-            st.success(st.session_state.last_ingest_msg)
+        if any(d["status"] == "pending" for d in st.session_state.active_docs):
+            st.caption("Documents are indexing in the background.")
+            if st.button("Refresh document status"):
+                st.rerun()
 
         # 5.4 Status Section
         st.markdown('<div class="side-heading">STATUS</div>', unsafe_allow_html=True)
@@ -1485,7 +1534,7 @@ def render_sidebar() -> None:
                 "context-grounded answers strictly using retrieved context."
             )
             st.caption("Embedding: gemini-embedding-001 · 3072 dimensions")
-            st.caption("Generator: gemini-3.5-flash-lite")
+            st.caption("Generator: " + os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite"))
 
         if st.session_state.active_event_id:
             with st.expander("Latest event ID"):
@@ -1623,8 +1672,19 @@ def render_composer() -> None:
             st.warning("Please enter a question before generating an answer.")
             return
 
+        if st.session_state.pending_status:
+            st.warning("Check the pending answer before submitting another question.")
+            return
+        if not any(d["status"] == "indexed" for d in st.session_state.active_docs):
+            st.warning("Index a PDF and refresh its status before asking a question.")
+            return
+        if len(cleaned_question) > 2000 or st.session_state.query_count >= 15:
+            st.warning("Demo limit: 2,000 characters per question and 15 submissions per session.")
+            return
+        st.session_state.query_count += 1
         st.session_state.last_top_k = int(top_k)
         st.session_state.pending_status = None
+        st.session_state.active_event_id = None
         st.session_state.run_error = None
 
         # Flow 2: Append user message to chat_history
@@ -1639,15 +1699,15 @@ def render_composer() -> None:
                 st.write("Searching vector DB...")
                 event_id = asyncio.run(send_rag_query_event(cleaned_question, int(top_k)))
                 st.session_state.active_event_id = event_id
-                st.write("Reranking relevant passages...")
+                st.write("Retrieving relevant passages...")
                 outcome, payload = poll_for_result(event_id)
                 st.write("Generating final response with Gemini...")
             except requests.RequestException as exc:
-                st.session_state.run_error = f"Could not reach local Inngest API: {exc}"
+                st.session_state.run_error = "Could not reach Inngest API. Check configuration and connection."
                 outcome, payload = "error", None
                 status_box.update(label="Query failed", state="error", expanded=True)
             except Exception as exc:
-                st.session_state.run_error = f"Error during query execution: {exc}"
+                st.session_state.run_error = "Query submission or status check failed."
                 outcome, payload = "error", None
                 status_box.update(label="Query failed", state="error", expanded=True)
             else:
@@ -1677,6 +1737,8 @@ def render_composer() -> None:
             st.session_state.clear_question_on_next_run = True
             st.rerun()
         elif outcome == "error" or st.session_state.run_error:
+            if st.session_state.active_event_id:
+                st.session_state.pending_status = "Status unavailable"
             st.session_state.clear_question_on_next_run = True
             st.rerun()
 
@@ -1700,7 +1762,7 @@ def handle_pending_status_ui() -> None:
                         poll_interval_s=1.0,
                     )
                 except requests.RequestException as exc:
-                    st.session_state.run_error = f"Unable to query Inngest: {exc}"
+                    st.session_state.run_error = "Unable to query Inngest. Try checking again."
                     outcome, payload = "error", None
                     status_box.update(label="Status check failed", state="error", expanded=True)
                 else:
@@ -1739,6 +1801,7 @@ def handle_pending_status_ui() -> None:
 # -----------------------------------------------------------------------------
 def main() -> None:
     init_session_state()
+    require_access()
     st.markdown(get_theme_css(st.session_state.theme_mode), unsafe_allow_html=True)
     render_sidebar()
     render_header()
