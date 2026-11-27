@@ -1361,11 +1361,11 @@ def refresh_documents() -> None:
             elif status in ("failed", "cancelled", "canceled"):
                 doc["status"] = "failed"
                 doc["meta"] = "Indexing failed"
-                except requests.RequestException as exc:
-                st.caption("Unable to refresh document status.")
-                if exc.response is not None:
-                    st.caption(f"Inngest API: HTTP {exc.response.status_code}")
-                continue
+        except requests.RequestException as exc:
+            st.caption("Unable to refresh document status.")
+            if exc.response is not None:
+                st.caption(f"Inngest API: HTTP {exc.response.status_code}")
+            continue
 
 
 # -----------------------------------------------------------------------------
