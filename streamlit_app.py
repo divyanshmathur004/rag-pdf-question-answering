@@ -1305,17 +1305,24 @@ def inngest_api_base() -> str:
     return os.getenv("INNGEST_API_BASE", default).rstrip("/")
 
 
+
 def fetch_runs(event_id: str) -> list[dict[str, Any]]:
     headers = {}
+
     if IS_PRODUCTION:
-        headers["Authorization"] = "Bearer " + os.environ["INNGEST_API_KEY"]
+        headers["Authorization"] = (
+            "Bearer " + os.environ["INNGEST_SIGNING_KEY"]
+        )
+
     response = requests.get(
         f"{inngest_api_base()}/events/{event_id}/runs",
-        params={"includeOutput": "true"}, headers=headers, timeout=15,
+        headers=headers,
+        timeout=15,
     )
-    response.raise_for_status()
-    return response.json().get("data", [])
 
+    response.raise_for_status()
+
+    return response.json().get("data", [])
 
 def poll_for_result(
     event_id: str,
@@ -1354,8 +1361,11 @@ def refresh_documents() -> None:
             elif status in ("failed", "cancelled", "canceled"):
                 doc["status"] = "failed"
                 doc["meta"] = "Indexing failed"
-        except requests.RequestException:
-            continue
+                except requests.RequestException as exc:
+                st.caption("Unable to refresh document status.")
+                if exc.response is not None:
+                    st.caption(f"Inngest API: HTTP {exc.response.status_code}")
+                continue
 
 
 # -----------------------------------------------------------------------------
